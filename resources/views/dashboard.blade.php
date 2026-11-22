@@ -8,7 +8,7 @@
 <div class="container py-5">
 
     <div class="mb-4">
-        <h2 class="fw-bold text-primary">
+        <h2 class="heading">
             Dashboard
         </h2>
 

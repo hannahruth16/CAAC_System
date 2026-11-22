@@ -19,6 +19,7 @@ use App\Mail\ApplicationReceivedMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\Rules\Password;
 
 class RegistrationController extends Controller
 {
@@ -43,7 +44,16 @@ class RegistrationController extends Controller
                 'max:255',
                 Rule::unique('users', 'email'),
             ],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => [
+                'required',
+                'string',
+                Password::min(8)
+                    ->letters()
+                    ->mixedCase()
+                    ->numbers()
+                    ->symbols(),
+                'confirmed',
+            ],
 
             // Personal information
             'family_name' => ['required', 'string', 'max:100'],

@@ -28,17 +28,36 @@
     {{-- Main Card --}}
     <div class="card border-0 shadow-sm">
 
-        {{-- Status Tabs --}}
+        {{-- Static Status Tabs with Counts --}}
         <div class="card-header bg-white pt-3">
             <ul class="nav nav-tabs card-header-tabs">
+
                 @foreach($statuses as $tab)
+
                     <li class="nav-item">
+
                         <a href="{{ route('admin.users.registration-management', ['status' => $tab]) }}"
-                        class="nav-link {{ $status === $tab ? 'active fw-bold' : '' }}">
-                            {{ ucfirst($tab) }}
+                        class="nav-link d-flex align-items-center gap-2 {{ $status === $tab ? 'active fw-bold' : '' }}">
+
+                            {{ $tab }}
+
+                            @if(in_array($tab, ['Submitted', 'Resubmitted', 'For Board Approval']))
+
+                                @if(($statusCounts[$tab] ?? 0) > 0)
+                                    <span class="badge rounded-pill"
+                                        style="background-color: #00441b;">
+                                        {{ $statusCounts[$tab] }}
+                                    </span>
+                                @endif
+
+                            @endif
+
                         </a>
+
                     </li>
+
                 @endforeach
+
             </ul>
         </div>
 
@@ -156,7 +175,7 @@
                                     <a href="{{ route('admin.users.registration', $registration->user_id) }}"
                                         class="btn btn-sm btn-outline-primary">
 
-                                        <i class="bi bi-eye"></i> View Details
+                                        <i class="bi bi-eye"></i>
 
                                     </a>
                                 </td>
