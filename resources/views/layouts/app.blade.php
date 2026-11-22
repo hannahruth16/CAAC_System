@@ -73,7 +73,7 @@
             </a>
 
             {{-- Administrator Menus --}}
-            <!-- @if (Auth::check() && in_array(Auth::user()->role_id, [6, 4, 3])) -->
+            @if (Auth::check() && in_array(Auth::user()->role_id, [6, 4, 3]))
 
                 <div class="menu-label mt-3">
                     Administration
@@ -99,7 +99,7 @@
 
                 </a>
 
-            <!-- @endif -->
+            @endif
 
         </div>
 
