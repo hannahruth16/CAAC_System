@@ -21,32 +21,39 @@ class RegistrationManagementController extends Controller
     /**
      * Display the Registration Management page.
      */
-    public function index(Request $request)
+   public function index(Request $request)
     {
-        // Retrieve all available registration statuses
-        $statuses = Registration::whereNotNull('status')
-            ->distinct()
-            ->orderBy('status')
-            ->pluck('status')
-            ->toArray();
+        // Static registration status tabs
+        $statuses = [
+            'Submitted',
+            'Resubmitted',
+            'Rejected',
+            'For Board Approval',
+            'Approved',
+        ];
 
-        // Default status tab
-        $status = $request->query('status', $statuses[0] ?? null);
+        // Get counts for selected statuses
+        $statusCounts = Registration::selectRaw('status, COUNT(*) as total')
+            ->whereIn('status', [
+                'Submitted',
+                'Resubmitted',
+                'For Board Approval',
+            ])
+            ->groupBy('status')
+            ->pluck('total', 'status');
 
-        // Validate selected status
-        if ($status !== null && !in_array($status, $statuses, true)) {
-            $status = $statuses[0] ?? null;
+        // Default selected status
+        $status = $request->query('status', 'Submitted');
+
+        if (!in_array($status, $statuses, true)) {
+            $status = 'Submitted';
         }
 
-        // Initialize Registration query
-        $query = Registration::query();
+        // Registration query
+        $query = Registration::query()
+            ->where('status', $status);
 
-        // Filter by selected registration status
-        if ($status !== null) {
-            $query->where('status', $status);
-        }
-
-        // Search registration records
+        // Search
         if ($request->filled('search')) {
 
             $search = $request->input('search');
@@ -71,10 +78,10 @@ class RegistrationManagementController extends Controller
 
         return view(
             'admin.user-management.registration-management',
-            compact('registrations', 'statuses', 'status')
+            compact('registrations', 'statuses', 'status', 'statusCounts')
         );
     }
-
+    
     /**
      * Display registration information based on user role.
      */

@@ -529,19 +529,79 @@
 
                                         <div class="col-md-6">
                                             <label for="password" class="form-label">Password *</label>
-                                            <input type="password" id="password" name="password"
-                                                class="form-control" minlength="8"
-                                                autocomplete="new-password" required>
-                                            <div class="form-text">
-                                                Password must contain at least 8 characters.
+
+                                            <div class="input-group">
+                                                <input type="password"
+                                                    id="password"
+                                                    name="password"
+                                                    class="form-control"
+                                                    autocomplete="new-password"
+                                                    required>
+
+                                                <button type="button"
+                                                        class="btn btn-outline-secondary"
+                                                        id="togglePassword"
+                                                        aria-label="Show password">
+                                                    <i class="bi bi-eye" id="passwordEyeIcon"></i>
+                                                </button>
                                             </div>
+
+                                            <div class="form-text mb-2">
+                                                Your password must meet all the following requirements:
+                                            </div>
+
+                                            <ul class="list-unstyled small mb-0" id="passwordRequirements">
+                                                <li id="passwordLength" class="text-danger">
+                                                    <i class="bi bi-x-circle me-1"></i>
+                                                    At least 8 characters
+                                                </li>
+
+                                                <li id="passwordUppercase" class="text-danger">
+                                                    <i class="bi bi-x-circle me-1"></i>
+                                                    At least one uppercase letter (A–Z)
+                                                </li>
+
+                                                <li id="passwordLowercase" class="text-danger">
+                                                    <i class="bi bi-x-circle me-1"></i>
+                                                    At least one lowercase letter (a–z)
+                                                </li>
+
+                                                <li id="passwordNumber" class="text-danger">
+                                                    <i class="bi bi-x-circle me-1"></i>
+                                                    At least one number (0–9)
+                                                </li>
+
+                                                <li id="passwordSpecial" class="text-danger">
+                                                    <i class="bi bi-x-circle me-1"></i>
+                                                    At least one special character (!@#$%^&amp;*)
+                                                </li>
+                                            </ul>
                                         </div>
 
                                         <div class="col-md-6">
-                                            <label for="passwordConfirmation" class="form-label">Confirm Password *</label>
-                                            <input type="password" id="passwordConfirmation"
-                                                name="password_confirmation" class="form-control"
-                                                minlength="8" autocomplete="new-password" required>
+                                            <label for="passwordConfirmation" class="form-label">
+                                                Confirm Password *
+                                            </label>
+
+                                            <div class="input-group">
+                                                <input type="password"
+                                                    id="passwordConfirmation"
+                                                    name="password_confirmation"
+                                                    class="form-control"
+                                                    autocomplete="new-password"
+                                                    required>
+
+                                                <button type="button"
+                                                        class="btn btn-outline-secondary"
+                                                        id="togglePasswordConfirmation"
+                                                        aria-label="Show confirmation password">
+                                                    <i class="bi bi-eye" id="confirmationEyeIcon"></i>
+                                                </button>
+                                            </div>
+
+                                            <div id="passwordMatchMessage" class="form-text">
+                                                Please re-enter your password.
+                                            </div>
                                         </div>
 
                                     </div>
@@ -586,191 +646,430 @@
     </div>
 
     <!-- Registration Step Navigation -->
-    <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        const tabIndicators = Array.from(
-            document.querySelectorAll('#registrationTabs .nav-link')
-        );
+   <script>
+        document.addEventListener('DOMContentLoaded', function () {
 
-        const tabPanes = Array.from(
-            document.querySelectorAll('.tab-content .tab-pane')
-        );
+            // =========================================================
+            // REGISTRATION STEP NAVIGATION
+            // =========================================================
 
-        const prevBtn = document.getElementById('prevBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const submitBtn = document.getElementById('submitBtn');
-
-        let currentStep = 0;
-
-        function showStep(index) {
-            currentStep = index;
-
-            // Update the non-clickable step indicators.
-            tabIndicators.forEach((indicator, i) => {
-                indicator.classList.toggle('active', i === index);
-                indicator.classList.toggle('completed', i < index);
-
-                if (i === index) {
-                    indicator.setAttribute('aria-current', 'step');
-                } else {
-                    indicator.removeAttribute('aria-current');
-                }
-            });
-
-            // Show only the selected form section.
-            tabPanes.forEach((pane, i) => {
-                pane.classList.toggle('show', i === index);
-                pane.classList.toggle('active', i === index);
-            });
-
-            // Show the appropriate navigation buttons.
-            prevBtn.disabled = index === 0;
-            nextBtn.classList.toggle('d-none', index === tabPanes.length - 1);
-            submitBtn.classList.toggle('d-none', index !== tabPanes.length - 1);
-
-            // Bring the form heading into view after changing steps.
-            document.getElementById('registrationTabs').scrollIntoView({
-                behavior: 'smooth',
-                block: 'nearest'
-            });
-        }
-
-        const password = document.getElementById('password');
-        const passwordConfirmation = document.getElementById('passwordConfirmation');
-
-        function validatePasswordConfirmation() {
-            if (password.value !== passwordConfirmation.value) {
-                passwordConfirmation.setCustomValidity('The passwords do not match.');
-            } else {
-                passwordConfirmation.setCustomValidity('');
-            }
-        }
-
-        password.addEventListener('input', validatePasswordConfirmation);
-        passwordConfirmation.addEventListener('input', validatePasswordConfirmation);
-
-        function validateCurrentStep() {
-            validatePasswordConfirmation();
-
-            const activePane = tabPanes[currentStep];
-            const fields = activePane.querySelectorAll(
-                'input:not([type="hidden"]), select, textarea'
+            const tabIndicators = Array.from(
+                document.querySelectorAll('#registrationTabs .nav-link')
             );
 
-            for (const field of fields) {
-                if (!field.checkValidity()) {
-                    field.reportValidity();
-                    field.focus();
-                    return false;
-                }
-            }
-
-            return true;
-        }
-
-        function validateCurrentStep() {
-            const activePane = tabPanes[currentStep];
-            const fields = activePane.querySelectorAll(
-                'input:not([type="hidden"]), select, textarea'
+            const tabPanes = Array.from(
+                document.querySelectorAll('.tab-content .tab-pane')
             );
 
-            for (const field of fields) {
-                if (!field.checkValidity()) {
-                    field.reportValidity();
-                    field.focus();
-                    return false;
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const submitBtn = document.getElementById('submitBtn');
+
+            const registrationForm = document.getElementById('registrationForm');
+
+            let currentStep = 0;
+
+            function showStep(index) {
+                currentStep = index;
+
+                // Update the non-clickable step indicators.
+                tabIndicators.forEach((indicator, i) => {
+                    indicator.classList.toggle('active', i === index);
+                    indicator.classList.toggle('completed', i < index);
+
+                    if (i === index) {
+                        indicator.setAttribute('aria-current', 'step');
+                    } else {
+                        indicator.removeAttribute('aria-current');
+                    }
+                });
+
+                // Show only the selected form section.
+                tabPanes.forEach((pane, i) => {
+                    pane.classList.toggle('show', i === index);
+                    pane.classList.toggle('active', i === index);
+                });
+
+                // Show the appropriate navigation buttons.
+                prevBtn.disabled = index === 0;
+
+                nextBtn.classList.toggle(
+                    'd-none',
+                    index === tabPanes.length - 1
+                );
+
+                submitBtn.classList.toggle(
+                    'd-none',
+                    index !== tabPanes.length - 1
+                );
+
+                // Bring the registration tabs into view.
+                document.getElementById('registrationTabs').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'nearest'
+                });
+            }
+
+
+            // =========================================================
+            // PASSWORD VALIDATION
+            // =========================================================
+
+            const password = document.getElementById('password');
+
+            const passwordConfirmation = document.getElementById(
+                'passwordConfirmation'
+            );
+
+            const passwordRequirements = {
+                length: document.getElementById('passwordLength'),
+                uppercase: document.getElementById('passwordUppercase'),
+                lowercase: document.getElementById('passwordLowercase'),
+                number: document.getElementById('passwordNumber'),
+                special: document.getElementById('passwordSpecial')
+            };
+
+            const passwordMatchMessage = document.getElementById(
+                'passwordMatchMessage'
+            );
+
+
+            // Update checklist color and icon.
+            function updateRequirement(element, isValid) {
+
+                if (!element) return;
+
+                element.classList.toggle('text-success', isValid);
+                element.classList.toggle('text-danger', !isValid);
+
+                const icon = element.querySelector('i');
+
+                if (icon) {
+                    icon.className = isValid
+                        ? 'bi bi-check-circle me-1'
+                        : 'bi bi-x-circle me-1';
                 }
             }
 
-            return true;
+
+            // Validate password complexity requirements.
+            function validatePassword() {
+
+                if (!password) return true;
+
+                const value = password.value;
+
+                const checks = {
+                    length: value.length >= 8,
+                    uppercase: /[A-Z]/.test(value),
+                    lowercase: /[a-z]/.test(value),
+                    number: /[0-9]/.test(value),
+                    special: /[^\p{L}\p{N}\s]/u.test(value)
+                };
+
+                // Update the checklist.
+                updateRequirement(
+                    passwordRequirements.length,
+                    checks.length
+                );
+
+                updateRequirement(
+                    passwordRequirements.uppercase,
+                    checks.uppercase
+                );
+
+                updateRequirement(
+                    passwordRequirements.lowercase,
+                    checks.lowercase
+                );
+
+                updateRequirement(
+                    passwordRequirements.number,
+                    checks.number
+                );
+
+                updateRequirement(
+                    passwordRequirements.special,
+                    checks.special
+                );
+
+                const passwordIsValid = Object.values(checks).every(Boolean);
+
+                // Show a custom validation message only when a password
+                // has been entered but doesn't meet the requirements.
+                password.setCustomValidity(
+                    value.length === 0
+                        ? ''
+                        : passwordIsValid
+                            ? ''
+                            : 'Password does not meet all requirements.'
+                );
+
+                // Also validate confirmation whenever the password changes.
+                validatePasswordConfirmation();
+
+                return passwordIsValid;
+            }
+
+
+            // Validate password confirmation.
+            function validatePasswordConfirmation() {
+
+                if (!password || !passwordConfirmation) return true;
+
+                const passwordValue = password.value;
+                const confirmationValue = passwordConfirmation.value;
+
+                // If confirmation is blank, allow the required rule
+                // to handle it instead of showing a mismatch message.
+                if (confirmationValue.length === 0) {
+
+                    passwordConfirmation.setCustomValidity('');
+
+                    if (passwordMatchMessage) {
+                        passwordMatchMessage.textContent =
+                            'Please re-enter your password.';
+
+                        passwordMatchMessage.className = 'form-text';
+                    }
+
+                    return false;
+                }
+
+                const matches = passwordValue === confirmationValue;
+
+                passwordConfirmation.setCustomValidity(
+                    matches ? '' : 'The passwords do not match.'
+                );
+
+                if (passwordMatchMessage) {
+
+                    passwordMatchMessage.textContent = matches
+                        ? 'Passwords match.'
+                        : 'Passwords do not match.';
+
+                    passwordMatchMessage.className = matches
+                        ? 'form-text text-success'
+                        : 'form-text text-danger';
+                }
+
+                return matches;
+            }
+
+
+            // Listen for password changes.
+            if (password) {
+                password.addEventListener('input', validatePassword);
+            }
+
+            if (passwordConfirmation) {
+                passwordConfirmation.addEventListener(
+                    'input',
+                    validatePasswordConfirmation
+                );
+            }
+
+
+            // =========================================================
+            // SHOW / HIDE PASSWORD
+            // =========================================================
+
+            function setupPasswordToggle(buttonId, inputId, iconId) {
+
+                const button = document.getElementById(buttonId);
+                const input = document.getElementById(inputId);
+                const icon = document.getElementById(iconId);
+
+                if (!button || !input || !icon) return;
+
+                button.addEventListener('click', function () {
+
+                    const isPassword = input.type === 'password';
+
+                    input.type = isPassword ? 'text' : 'password';
+
+                    icon.className = isPassword
+                        ? 'bi bi-eye-slash'
+                        : 'bi bi-eye';
+
+                    button.setAttribute(
+                        'aria-label',
+                        isPassword ? 'Hide password' : 'Show password'
+                    );
+                });
+            }
+
+
+            setupPasswordToggle(
+                'togglePassword',
+                'password',
+                'passwordEyeIcon'
+            );
+
+            setupPasswordToggle(
+                'togglePasswordConfirmation',
+                'passwordConfirmation',
+                'confirmationEyeIcon'
+            );
+
+
+            // =========================================================
+            // CURRENT STEP VALIDATION
+            // =========================================================
+
+            function validateCurrentStep() {
+
+                // Always refresh password validation before checking fields.
+                validatePassword();
+                validatePasswordConfirmation();
+
+                const activePane = tabPanes[currentStep];
+
+                const fields = activePane.querySelectorAll(
+                    'input:not([type="hidden"]), select, textarea'
+                );
+
+                for (const field of fields) {
+
+                    if (!field.checkValidity()) {
+
+                        field.reportValidity();
+                        field.focus();
+
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+
+            // =========================================================
+            // SAVE & CONTINUE
+            // =========================================================
+
+            nextBtn.addEventListener('click', function () {
+
+                if (!validateCurrentStep()) {
+                    return;
+                }
+
+                if (currentStep < tabPanes.length - 1) {
+                    showStep(currentStep + 1);
+                }
+            });
+
+
+            // =========================================================
+            // PREVIOUS BUTTON
+            // =========================================================
+
+            prevBtn.addEventListener('click', function () {
+
+                if (currentStep > 0) {
+                    showStep(currentStep - 1);
+                }
+            });
+
+
+            // =========================================================
+            // FINAL FORM SUBMISSION
+            // =========================================================
+
+            registrationForm.addEventListener('submit', function (event) {
+
+                if (!validateCurrentStep()) {
+                    event.preventDefault();
+                }
+
+            });
+
+
+            // Initialize the first step.
+            showStep(0);
+
+
+        });
+
+
+        // =============================================================
+        // ADD DEPENDENT
+        // =============================================================
+
+        let dependentCount = 1;
+
+        function addDependent() {
+
+            const container = document.getElementById('dependentContainer');
+
+            const html = `
+                <div class="dependent-item border rounded p-3 mb-3">
+
+                    <div class="d-flex justify-content-between mb-3">
+                        <h6 class="fw-bold">Dependent ${dependentCount + 1}</h6>
+
+                        <button type="button"
+                            class="btn btn-sm btn-outline-danger"
+                            onclick="removeDependent(this)">
+                            Remove
+                        </button>
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+                            <label class="form-label">Full Name</label>
+
+                            <input type="text"
+                                name="dependents[${dependentCount}][full_name]"
+                                class="form-control">
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Relationship</label>
+
+                            <select name="dependents[${dependentCount}][relationship]"
+                                class="form-select">
+
+                                <option value="">Select</option>
+                                <option>Spouse</option>
+                                <option>Son</option>
+                                <option>Daughter</option>
+                                <option>Father</option>
+                                <option>Mother</option>
+                                <option>Other</option>
+
+                            </select>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Birth Date</label>
+
+                            <input type="date"
+                                name="dependents[${dependentCount}][birth_date]"
+                                class="form-control">
+                        </div>
+
+                    </div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', html);
+
+            dependentCount++;
         }
 
-        // Save & Continue: validate this section, then move forward.
-        nextBtn.addEventListener('click', function () {
-            if (!validateCurrentStep()) {
-                return;
-            }
 
-            if (currentStep < tabPanes.length - 1) {
-                showStep(currentStep + 1);
-            }
-        });
+        // =============================================================
+        // REMOVE DEPENDENT
+        // =============================================================
 
-        // Previous: return to the preceding section.
-        prevBtn.addEventListener('click', function () {
-            if (currentStep > 0) {
-                showStep(currentStep - 1);
-            }
-        });
+        function removeDependent(button) {
 
-        // Validate the final section before allowing form submission.
-        document.getElementById('registrationForm').addEventListener('submit', function (event) {
-            if (!validateCurrentStep()) {
-                event.preventDefault();
-            }
-        });
+            button.closest('.dependent-item').remove();
 
-        showStep(0);
-    });
-
-    // Add Dependent
-    let dependentCount = 1;
-
-    function addDependent() {
-        const container = document.getElementById('dependentContainer');
-
-        const html = `
-            <div class="dependent-item border rounded p-3 mb-3">
-                <div class="d-flex justify-content-between mb-3">
-                    <h6 class="fw-bold">Dependent ${dependentCount + 1}</h6>
-                    <button type="button"
-                        class="btn btn-sm btn-outline-danger"
-                        onclick="removeDependent(this)">
-                        Remove
-                    </button>
-                </div>
-
-                <div class="row g-3">
-                    <div class="col-md-4">
-                        <label class="form-label">Full Name</label>
-                        <input type="text"
-                            name="dependents[${dependentCount}][full_name]"
-                            class="form-control">
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Relationship</label>
-                        <select name="dependents[${dependentCount}][relationship]"
-                            class="form-select">
-                            <option value="">Select</option>
-                            <option>Spouse</option>
-                            <option>Son</option>
-                            <option>Daughter</option>
-                            <option>Father</option>
-                            <option>Mother</option>
-                            <option>Other</option>
-                        </select>
-                    </div>
-
-                    <div class="col-md-4">
-                        <label class="form-label">Birth Date</label>
-                        <input type="date"
-                            name="dependents[${dependentCount}][birth_date]"
-                            class="form-control">
-                    </div>
-                </div>
-            </div>
-        `;
-
-        container.insertAdjacentHTML('beforeend', html);
-        dependentCount++;
-    }
-
-    // Remove Dependent
-    function removeDependent(button) {
-        button.closest('.dependent-item').remove();
-    }
-    </script>
+        }
+</script>
 
 </body>
 </html>

@@ -25,6 +25,7 @@ class User extends Authenticatable
         'email',
         'password',
         'account_status',
+        'failed_login_attempts',
     ];
 
     protected $hidden = [

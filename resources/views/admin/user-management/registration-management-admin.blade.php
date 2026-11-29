@@ -726,7 +726,7 @@
                             Approve Registration
                         </button>
 
-                        {{-- RETURN BUTTON --}}
+                        <!-- {{-- RETURN BUTTON --}}
                         <button type="button"
                                 class="btn btn-warning w-100 mb-3"
                                 data-bs-toggle="modal"
@@ -742,7 +742,7 @@
                                 data-bs-target="#rejectModal">
                             <i class="bi bi-x-circle me-1"></i>
                             Reject Registration
-                        </button>
+                        </button> -->
 
                     </div>
                 </div>

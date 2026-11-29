@@ -33,14 +33,21 @@
 
             <ul class="nav nav-tabs card-header-tabs">
 
-                @foreach(['active', 'pending', 'returned', 'rejected'] as $tab)
+                @foreach($statuses as $tab)
 
                     <li class="nav-item">
 
                         <a href="{{ route('admin.users.index', ['status' => $tab]) }}"
-                           class="nav-link {{ $status === $tab ? 'active fw-bold' : '' }}"> 
+                        class="nav-link d-flex align-items-center gap-2 {{ $status === $tab ? 'active fw-bold' : '' }}">
 
                             {{ ucfirst($tab) }}
+
+                            @if($tab === 'blocked' && $blockedCount > 0)
+                                <span class="badge"
+                                    style="background-color: #00441b;">
+                                    {{ $blockedCount }}
+                                </span>
+                            @endif
 
                         </a>
 
@@ -149,7 +156,8 @@
                                                 data-view-email="{{ $user->email }}"
                                                 data-view-account-status="{{ $user->account_status }}"
                                                 >
-                                            View Details
+
+                                            <i class="bi bi-eye"></i>
 
                                         </button>
 
@@ -165,7 +173,7 @@
 
                                                 data-update-url="{{ route('admin.users.update', $user->user_id) }}">
 
-                                            Edit Account
+                                            <i class="bi bi-pencil-square"></i>
 
                                         </button>
                                         
@@ -190,7 +198,7 @@
 
                 </div>
 
-            {{-- Pending, Returned, Rejected Tables --}}
+            {{-- Dactivated, Blocked Tables --}}
             @else
 
                 <div class="table-responsive">
@@ -239,9 +247,8 @@
 
                                         @php
                                             $badgeColors = [
-                                                'pending' => 'bg-warning text-dark',
-                                                'returned' => 'bg-info text-dark',
-                                                'rejected' => 'bg-danger',
+                                                'deactivated' => 'bg-warning text-dark',
+                                                'blocked' => 'bg-danger',
                                             ];
                                         @endphp
 
@@ -253,12 +260,36 @@
 
                                     <td class="text-center">
 
+                                        {{-- VIEW ACCOUNT DETAILS --}}
                                         <button type="button"
-                                                class="btn btn-sm btn-outline-primary"
+                                                class="btn btn-sm btn-outline-primary mb-1"
                                                 data-bs-toggle="modal"
-                                                data-bs-target="#registrationModal"
-                                                data-registration-url="{{ route('admin.users.registration', $user->user_id) }}">
-                                            <i class="bi bi-eye"></i> View Details
+                                                data-bs-target="#viewAccountModal"
+
+                                                data-view-user-id="{{ $user->user_id }}"
+                                                data-view-username="{{ $user->username }}"
+                                                data-view-email="{{ $user->email }}"
+                                                data-view-account-status="{{ $user->account_status }}">
+
+                                            <i class="bi bi-eye"></i>
+
+                                        </button>
+
+                                        {{-- EDIT ACCOUNT --}}
+                                        <button type="button"
+                                                class="btn btn-sm btn-primary mb-1"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#editAccountModal"
+
+                                                data-user-id="{{ $user->user_id }}"
+                                                data-username="{{ $user->username }}"
+                                                data-email="{{ $user->email }}"
+                                                data-account-status="{{ $user->account_status }}"
+
+                                                data-update-url="{{ route('admin.users.update', $user->user_id) }}">
+
+                                            <i class="bi bi-pencil-square"></i>
+
                                         </button>
 
                                     </td>
@@ -448,6 +479,7 @@
 
                             <option value="active">Active</option>
                             <option value="deactivated">Deactivated</option>
+                            <option value="blocked">Blocked</option>
 
                         </select>
 
@@ -517,72 +549,6 @@
                 </div>
 
             </form>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-{{-- ==========================================
-     REGISTRATION DETAILS MODAL
-========================================== --}}
-
-
-<!-- {{-- REGISTRATION DETAILS MODAL --}} -->
-
-<div class="modal fade" id="registrationModal" tabindex="-1"
-     aria-labelledby="registrationModalLabel" aria-hidden="true">
-
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-
-        <div class="modal-content">
-
-            <div class="modal-header">
-
-                <div>
-                    <h5 class="modal-title fw-bold text-primary"
-                        id="registrationModalLabel">
-                        User Account Information
-                    </h5>
-
-                    <small class="text-muted" id="modalApplicantName">
-                        Applicant Details
-                    </small>
-                </div>
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal">
-                </button>
-
-            </div>
-
-            <div class="modal-body">
-
-                <div id="registrationDetails">
-
-                    <div class="text-center py-5">
-                        <div class="spinner-border text-primary"></div>
-                        <p class="text-muted mt-2">
-                            Loading registration information...
-                        </p>
-                    </div>
-
-                </div>
-
-            </div>
-
-            <div class="modal-footer">
-
-                <button type="button"
-                        class="btn btn-secondary"
-                        data-bs-dismiss="modal">
-                    Close
-                </button>
-
-            </div>
 
         </div>
 
