@@ -28,7 +28,6 @@
             <h2 class="heading">
                 Applicant Registration Details
             </h2>
-
             <p class="text-muted mb-0">
                 Review and manage applicant registration information.
             </p>

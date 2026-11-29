@@ -99,7 +99,75 @@
 
                 </a>
 
+                {{-- Course Management --}}
+                <a href="{{ route('admin.courses.course-management') }}"
+                   class="nav-link {{ request()->routeIs('admin.courses.course-management') ? 'active' : '' }}"
+                   title="Registration Management">
+
+                    <i class="bi bi-person-lines-fill"></i>
+                    <span>Course Management</span>
+
+                </a>
+
+                {{-- NORMAL USER SIDEBAR --}}
+                @else
+
+                <div class="menu-label mt-3">
+                    Learning
+                </div>
+
+                {{-- COURSES PARENT --}}
+                
+                {{-- COURSES --}}
+                <div class="sidebar-dropdown">
+
+                    <a href="javascript:void(0)"
+                    class="nav-link courses-toggle"
+                    id="coursesToggle">
+
+                        <span class="course-label">
+                            <i class="bi bi-book"></i>
+                            <span>Courses</span>
+                        </span>
+
+                        <i class="bi bi-chevron-down dropdown-arrow"></i>
+
+                    </a>
+
+                    <div class="submenu" id="coursesSubmenu">
+
+                        {{-- Mandatory --}}
+                        <a href="{{ route('user.courses.mandatory-course') }}"
+                        class="nav-link {{ request()->routeIs('user.courses.mandatory-course') ? 'active' : ''}}">
+
+                            <i class="bi bi-bookmark-check"></i>
+                            <span>Mandatory</span>
+
+                        </a>
+
+                        {{-- Non-Mandatory --}}
+                        <a href="{{ route('user.courses.non-mandatory-course') }}"
+                        class="nav-link {{ request()->routeIs('user.courses.non-mandatory-course') ? 'active' : '' }}">
+
+                            <i class="bi bi-bookmark"></i>
+                            <span>Non-Mandatory</span>
+
+                        </a>
+
+                    </div>
+
+                </div>        
+
+
+                {{-- MY PROFILE --}}
+                <a href=""
+                class="nav-link">
+                    <i class="bi bi-person-circle"></i>
+                    <span>My Profile</span>
+                </a>
+
             @endif
+
 
         </div>
 
@@ -124,9 +192,14 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
 
     <script>
-        const sidebarToggle = document.getElementById('sidebarToggle');
-        const sidebarOverlay = document.getElementById('sidebarOverlay');
+       
+document.addEventListener('DOMContentLoaded', function () {
 
+    // SIDEBAR TOGGLE
+    const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+
+    if (sidebarToggle) {
         sidebarToggle.addEventListener('click', function () {
 
             if (window.innerWidth <= 768) {
@@ -136,17 +209,50 @@
             }
 
         });
+    }
 
+    if (sidebarOverlay) {
         sidebarOverlay.addEventListener('click', function () {
             document.body.classList.remove('mobile-sidebar-open');
         });
+    }
 
-        // Close mobile sidebar when a menu is selected
-        document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+    // CLOSE MOBILE SIDEBAR
+    document.querySelectorAll('.sidebar .nav-link:not(.courses-toggle)')
+        .forEach(link => {
             link.addEventListener('click', function () {
                 document.body.classList.remove('mobile-sidebar-open');
             });
         });
+
+    // COURSES SUBMENU
+    const coursesToggle = document.getElementById('coursesToggle');
+    const coursesSubmenu = document.getElementById('coursesSubmenu');
+
+    if (coursesToggle && coursesSubmenu) {
+
+        // Automatically open on Mandatory or Non-Mandatory pages
+        if (coursesSubmenu.querySelector('.nav-link.active')) {
+            coursesSubmenu.classList.add('show');
+            coursesToggle.classList.add('open');
+        }
+
+        coursesToggle.addEventListener('click', function (e) {
+
+            e.preventDefault();
+
+            if (document.body.classList.contains('sidebar-collapsed')) {
+                return;
+            }
+
+            coursesSubmenu.classList.toggle('show');
+            coursesToggle.classList.toggle('open');
+
+        });
+
+    }
+
+});
 
     </script>
 

@@ -384,3 +384,90 @@ h5.text-primary {
         display: none;
     }
 }
+
+
+/* =========================================
+   SIDEBAR SUBMENU
+========================================= */
+
+.sidebar-dropdown {
+    width: 100%;
+}
+
+/* Courses parent */
+.sidebar-dropdown .courses-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+/* Courses label and icon */
+.sidebar-dropdown .courses-toggle .course-label {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+/* Arrow */
+.sidebar-dropdown .dropdown-arrow {
+    transition: transform 0.3s ease;
+}
+
+/* Arrow rotation */
+.sidebar-dropdown .courses-toggle.open .dropdown-arrow {
+    transform: rotate(180deg);
+}
+
+/* Submenu hidden by default */
+.sidebar .submenu {
+    display: none;
+    margin: 5px 0 8px 20px;
+    padding-left: 12px;
+    border-left: 2px solid #a5c9ad;
+}
+
+/* Submenu visible */
+.sidebar .submenu.show {
+    display: block;
+}
+
+/* Submenu links */
+.sidebar .submenu .nav-link {
+    display: flex;
+    align-items: center;
+    padding: 10px 12px;
+    margin-bottom: 4px;
+    background: transparent;
+    color: #e5f5e0;
+    font-size: 13px;
+}
+
+/* Submenu hover */
+.sidebar .submenu .nav-link:hover {
+    background: #e5f5e0;
+    color: #00441b;
+}
+
+/* Active submenu */
+.sidebar .submenu .nav-link.active {
+    background: #013215;
+    color: #ffffff;
+}
+
+/* Collapsed sidebar */
+body.sidebar-collapsed .sidebar .submenu {
+    display: none !important;
+}
+
+body.sidebar-collapsed .sidebar .dropdown-arrow {
+    display: none;
+}
+
+/* Keep normal active sidebar styling */
+.sidebar > .sidebar-menu .nav-link.active {
+    background: #013215;
+    color: #ffffff;
+}

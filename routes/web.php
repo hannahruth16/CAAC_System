@@ -6,6 +6,7 @@ use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\RegistrationManagementController;
+use App\Http\Controllers\Admin\CourseController;
 
 // Show login page
 Route::get('/', [LoginController::class, 'showLoginForm'])
@@ -60,23 +61,63 @@ Route::middleware(['auth'])
         Route::patch('/registrations/{registrationId}/reject',
             [RegistrationManagementController::class, 'rejectRegistration']
             )->name('registrations.reject');
+            
+        // Course Management Route
+        Route::get('/courses/course-management', [CourseController::class, 'index'])
+            ->name('courses.course-management');
+
+        // Create Course
+        Route::get('/courses/create-course', [CourseController::class, 'createCourse'])
+            ->name('courses.create-course');
+
+        // Add Course    
+        Route::post('/courses/addCourse', [CourseController::class, 'addCourse'])
+            ->name('courses.addCourse');
+
+        // View Course
+        Route::get('/courses/view-course/{id}', [CourseController::class, 'viewCourse'])
+            ->name('courses.viewCourse');
+
+        // Edit Course
+        Route::get('/courses/edit-course/{id}', [CourseController::class, 'editCourse'])
+            ->name('courses.editCourse');    
+
+        Route::put('/courses/edit-course/{id}', [CourseController::class, 'updateCourse'])
+            ->name('courses.updateCourse');        
+
 });
 
-//Returned Application Resubmission Routes
-Route::get('/registration/{registrationId}/resubmit',
-    [RegistrationController::class, 'showResubmit']
-)->middleware('signed')
-->name('registration.resubmit.form');
+    // NORMAL USER COURSE ROUTES
+    Route::middleware(['auth']) 
+        ->prefix('user')
+        ->name('user.')
+        ->group(function () {
 
-Route::put('/registration/{registrationId}/resubmit',
-    [RegistrationController::class, 'resubmit']
-)->middleware('signed')
-->name('registration.resubmit');
+        // Mandatory Courses
+        Route::get('/courses/mandatory-course', [CourseController::class, 'showMandatoryCourse'])
+            ->name('courses.mandatory-course');
 
-Route::get('/registration/resubmission-success', function () {
-    return view('resubmission-success');
-})->name('registration.resubmit.success');
+        // Non-Mandatory Courses
+        Route::get('/courses/non-mandatory-course', [CourseController::class, 'showNonMandatoryCourse'])
+            ->name('courses.non-mandatory-course');
 
-// Logout
-Route::post('/logout', [LoginController::class, 'logout'])
-    ->name('logout');
+    }); 
+
+    //Returned Application Resubmission Routes
+    Route::get('/registration/{registrationId}/resubmit',
+        [RegistrationController::class, 'showResubmit']
+    )->middleware('signed')
+    ->name('registration.resubmit.form');
+
+    Route::put('/registration/{registrationId}/resubmit',
+        [RegistrationController::class, 'resubmit']
+    )->middleware('signed')
+    ->name('registration.resubmit');
+
+    Route::get('/registration/resubmission-success', function () {
+        return view('resubmission-success');
+    })->name('registration.resubmit.success');
+
+    // Logout
+    Route::post('/logout', [LoginController::class, 'logout'])
+        ->name('logout');
