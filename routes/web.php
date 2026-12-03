@@ -7,6 +7,8 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\UserManagementController;
 use App\Http\Controllers\Admin\RegistrationManagementController;
 use App\Http\Controllers\Admin\CourseController;
+use App\Http\Controllers\User\CoursePaymentController;
+use App\Http\Controllers\Treasurer\TreasurerPaymentController;
 
 // Show login page
 Route::get('/', [LoginController::class, 'showLoginForm'])
@@ -97,9 +99,16 @@ Route::middleware(['auth'])
         Route::get('/courses/mandatory-course', [CourseController::class, 'showMandatoryCourse'])
             ->name('courses.mandatory-course');
 
+        // View Mandatory Course
+        Route::get('/courses/mandatory/{course_id}', [CourseController::class, 'viewUserCourse'])
+            ->name('courses.view');
+
         // Non-Mandatory Courses
         Route::get('/courses/non-mandatory-course', [CourseController::class, 'showNonMandatoryCourse'])
             ->name('courses.non-mandatory-course');
+
+        Route::post('/courses/mandatory/{course_id}/payment', [CoursePaymentController::class, 'submit'])
+            ->name('courses.payment.submit');
 
     }); 
 
@@ -121,3 +130,38 @@ Route::middleware(['auth'])
     // Logout
     Route::post('/logout', [LoginController::class, 'logout'])
         ->name('logout');
+
+    Route::middleware(['auth'])
+        ->prefix('treasurer')
+        ->name('treasurer.')
+        ->group(function () {
+
+        Route::get('/dashboard', [TreasurerPaymentController::class, 'index'])
+            ->name('dashboard');
+
+        Route::get('/payments/{id}', [TreasurerPaymentController::class, 'show'])
+            ->name('payments.show');
+
+        Route::post('/payments/{id}/approve', [TreasurerPaymentController::class, 'approve'])
+            ->name('payments.approve');
+
+        Route::post('/payments/{id}/return', [TreasurerPaymentController::class, 'returnPayment'])
+            ->name('payments.return');
+
+        Route::post('/payments/{id}/reject', [TreasurerPaymentController::class, 'reject'])
+            ->name('payments.reject');
+
+        Route::get('/payments/{id}/receipt', [TreasurerPaymentController::class, 'viewReceipt'])
+            ->name('payments.receipt');
+
+        Route::get('/payments/{id}/receipt/download', [TreasurerPaymentController::class, 'downloadReceipt'])
+            ->name('payments.download');
+
+        Route::get('/list-of-payment', [TreasurerPaymentController::class, 'paymentManagement'])
+        ->name('list-of-payment');
+    });
+
+    Route::get('/payment/{id}/proof',
+    [CoursePaymentController::class, 'viewProof']
+        )->name('user.courses.payment.proof')
+        ->middleware('auth');

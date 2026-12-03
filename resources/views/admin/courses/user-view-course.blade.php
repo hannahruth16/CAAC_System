@@ -1,0 +1,638 @@
+
+@extends('layouts.app')
+
+@section('title', $course->course_name)
+
+@section('content')
+
+<div class="container py-4">
+
+    {{-- BACK BUTTON --}}
+    <div class="mb-3">
+
+        <a href="{{ route('user.courses.mandatory-course') }}"
+           class="btn btn-outline-secondary btn-sm">
+
+            <i class="bi bi-arrow-left me-1"></i>
+            Back to Mandatory Courses
+
+        </a>
+
+    </div>
+
+
+    {{-- COURSE BANNER --}}
+    <div class="card border-0 shadow-sm overflow-hidden mb-4">
+
+        @if($course->course_image)
+
+            <div style="
+                height: 300px;
+                background-image: url('{{ asset('storage/' . $course->course_image) }}');
+                background-size: cover;
+                background-position: center;
+            "></div>
+
+        @else
+
+            <div class="bg-light d-flex align-items-center justify-content-center"
+                 style="height: 220px;">
+
+                <i class="bi bi-book text-muted" style="font-size: 65px;"></i>
+
+            </div>
+
+        @endif
+
+
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                <span class="badge bg-primary">
+                    {{ $course->course_code }}
+                </span>
+
+                <span class="badge bg-success">
+                    Mandatory Course
+                </span>
+
+            </div>
+
+
+            <h2 class="fw-bold mb-2">
+                {{ $course->course_name }}
+            </h2>
+
+
+            <p class="text-muted mb-3">
+                {{ $course->course_description }}
+            </p>
+
+
+            <div class="d-flex flex-wrap gap-3">
+
+                <span class="text-muted small">
+                    <i class="bi bi-journal-text me-1"></i>
+                    Version {{ $course->course_version }}
+                </span>
+
+                <span class="text-muted small">
+                    <i class="bi bi-cash me-1"></i>
+
+                    @if($course->course_amount > 0)
+                        ₱{{ number_format($course->course_amount, 2) }}
+                    @else
+                        Free
+                    @endif
+
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    {{-- COURSE INTRODUCTION --}}
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="fw-semibold mb-0">
+                <i class="bi bi-info-circle me-2 text-primary"></i>
+                About This Course
+            </h5>
+
+        </div>
+
+
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold mb-3">
+                Introduction
+            </h4>
+
+            @if($course->course_introduction)
+
+                <div style="line-height: 1.9;">
+                    <p>{{ $course->course_introduction }}</p>
+                </div>
+
+            @else
+
+                <p class="text-muted mb-0">
+                    No course introduction available.
+                </p>
+
+            @endif
+
+        </div>
+
+    </div>
+
+    {{-- COURSE DETAILS --}}
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="fw-semibold mb-0">
+                <i class="bi bi-journal-bookmark me-2 text-primary"></i>
+                Course Details
+            </h5>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+
+                    <small class="text-muted d-block mb-1">
+                        Course Code
+                    </small>
+
+                    <span class="fw-semibold">
+                        {{ $course->course_code }}
+                    </span>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <small class="text-muted d-block mb-1">
+                        Course Version
+                    </small>
+
+                    <span class="fw-semibold">
+                        {{ $course->course_version }}
+                    </span>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <small class="text-muted d-block mb-1">
+                        Course Type
+                    </small>
+
+                    <span class="fw-semibold">
+                        Mandatory
+                    </span>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <small class="text-muted d-block mb-1">
+                        Course Fee
+                    </small>
+
+                    <span class="fw-semibold">
+                        @if($course->course_amount > 0)
+                            ₱{{ number_format($course->course_amount, 2) }}
+                        @else
+                            Free
+                        @endif
+                    </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    
+    {{-- COURSE PAYMENT --}}
+    @if($course->course_amount > 0)
+
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+            <h5 class="fw-semibold mb-0">
+                <i class="bi bi-credit-card me-2 text-primary"></i>
+                Course Payment
+            </h5>
+        </div>
+
+        <div class="card-body p-4">
+
+            @php
+                $payment = $userCourse?->latestPayment;
+            @endphp
+
+            <div class="mb-3">
+                <small class="text-muted">Course Fee</small>
+                <h3 class="fw-bold text-primary">
+                    ₱{{ number_format($course->course_amount, 2) }}
+                </h3>
+            </div>
+
+            {{-- SUCCESS MESSAGE --}}
+            @if(session('success'))
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
+            @endif
+
+            {{-- ERROR MESSAGE --}}
+            @if(session('error'))
+                <div class="alert alert-danger">
+                    {{ session('error') }}
+                </div>
+            @endif
+
+            {{-- VALIDATION ERRORS --}}
+            @if($errors->any())
+                <div class="alert alert-danger">
+                    <ul class="mb-0">
+                        @foreach($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            
+            {{-- PAYMENT STATUS --}}
+            @if($payment)
+
+                <div class="mb-3">
+
+                    <small class="text-muted d-block mb-2">
+                        Payment Status
+                    </small>
+
+                    @if($payment->payment_status === 'pending')
+                        <span class="badge bg-warning text-dark">
+                            Payment Submitted
+                        </span>
+
+                    @elseif($payment->payment_status === 'resubmitted')
+                        <span class="badge bg-info text-dark">
+                            Payment Resubmitted
+                        </span>
+
+                    @elseif($payment->payment_status === 'verified')
+                        <span class="badge bg-success">
+                            Payment Verified
+                        </span>
+
+                    @elseif($payment->payment_status === 'returned')
+                        <span class="badge bg-warning text-dark">
+                            Returned for Correction
+                        </span>
+
+                    @elseif($payment->payment_status === 'rejected')
+                        <span class="badge bg-danger">
+                            Payment Rejected
+                        </span>
+                    @endif
+
+                </div>
+
+                @if($payment->latestReview)
+
+                    <div class="alert alert-info">
+
+                        <strong>Treasurer's Remarks:</strong>
+
+                        <p class="mb-0 mt-1">
+                            {{ $payment->latestReview->remarks ?? 'No remarks provided.' }}
+                        </p>
+
+                    </div>
+
+                @endif
+
+            @endif
+
+
+
+            {{-- PREVIOUS PAYMENT SUBMISSION DETAILS --}}
+            @if($payment)
+
+                <div class="card border mb-4">
+
+                    <div class="card-header bg-light py-3">
+                        <h6 class="fw-bold mb-0">
+                            <i class="bi bi-receipt me-2 text-primary"></i>
+                            Payment Submission Details
+                        </h6>
+                    </div>
+
+                    <div class="card-body p-3">
+
+                        {{-- REFERENCE NUMBER --}}
+                        <div class="mb-3">
+                            <small class="text-muted d-block mb-1">
+                                Reference Number
+                            </small>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <strong class="text-dark">
+                                    {{ $payment->reference_number ?? 'Not available' }}
+                                </strong>
+                            </div>
+                        </div>
+
+                        <hr>
+
+                        {{-- UPLOADED PROOF OF PAYMENT --}}
+                        <div>
+                            <small class="text-muted d-block mb-2">
+                                Uploaded Proof of Payment
+                            </small>
+
+                            @if($payment->proof_of_payment)
+
+                                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+
+                                    <div class="d-flex align-items-center gap-2">
+
+                                        <i class="bi bi-file-earmark-check text-success fs-4"></i>
+
+                                        <div>
+                                            <strong class="d-block">
+                                                {{ basename($payment->proof_of_payment) }}
+                                            </strong>
+
+                                            <small class="text-muted">
+                                                Previously uploaded payment document
+                                            </small>
+                                        </div>
+
+                                    </div>
+
+                                    <a href="{{ route('user.courses.payment.proof', $payment->id) }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="btn btn-outline-primary btn-sm">
+
+                                            <i class="bi bi-eye me-1"></i>
+                                            View File
+
+                                    </a>
+
+                                </div>
+
+                            @else
+
+                                <p class="text-muted mb-0">
+                                    No proof of payment uploaded.
+                                </p>
+
+                            @endif
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            @endif
+
+            {{-- UPLOAD FORM --}}
+            @if(!$payment || $payment->payment_status === 'returned')
+
+                <form action="{{ route('user.courses.payment.submit', $course->course_id) }}"
+                    method="POST"
+                    enctype="multipart/form-data">
+
+                    @csrf
+
+                    <div class="mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Reference Number <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="text"
+                            name="reference_number"
+                            class="form-control"
+                            value="{{ old('reference_number', $payment?->reference_number) }}"
+                            placeholder="Enter payment reference number"
+                            required>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label fw-semibold">
+                            Proof of Payment <span class="text-danger">*</span>
+                        </label>
+
+                        <input type="file"
+                            name="proof_of_payment"
+                            class="form-control"
+                            accept=".jpg,.jpeg,.png,.pdf"
+                            required>
+
+                        <small class="text-muted">
+                            Accepted formats: JPG, PNG, PDF. Maximum size: 5 MB.
+                        </small>
+
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-upload me-1"></i>
+                        Submit Proof of Payment
+                    </button>
+
+                </form>
+
+            @elseif(in_array($payment->payment_status, ['pending', 'resubmitted']))
+
+            <div class="alert alert-info mb-0">
+
+                <i class="bi bi-hourglass-split me-1"></i>
+
+                @if($payment->payment_status === 'resubmitted')
+
+                    Your corrected proof of payment has been resubmitted.
+                    Please wait for Treasurer/Accounting validation.
+
+                @else
+
+                    Your proof of payment has been submitted.
+                    Please wait for Treasurer/Accounting validation.
+
+                @endif
+
+            </div>
+
+            @elseif($payment->payment_status === 'verified')
+
+                <p class="text-success mb-0">
+                    <i class="bi bi-check-circle-fill me-1"></i>
+                    Your payment has been successfully validated.
+                </p>
+
+            @elseif($payment->payment_status === 'rejected')
+
+                <div class="alert alert-danger mb-0">
+                    <i class="bi bi-x-circle me-1"></i>
+                    Your payment has been rejected. Please contact the Treasurer for assistance.
+                </div>
+
+            @endif
+
+        </div>
+
+    </div>
+
+    @endif
+
+    {{-- FUTURE COURSE CONTENT --}}
+    <div class="card border-0 shadow-sm mb-4">
+
+        <div class="card-header bg-white py-3">
+
+            <h5 class="fw-semibold mb-0">
+                <i class="bi bi-mortarboard me-2 text-primary"></i>
+                Future Course Content
+            </h5>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            @php
+                $schedule = $userCourse?->latestSchedule;
+                $paymentVerified = $userCourse?->latestPayment?->payment_status === 'verified';
+            @endphp
+
+            @if(!$paymentVerified && $course->course_amount > 0)
+
+                <div class="text-center py-4">
+
+                    <i class="bi bi-lock text-muted"
+                    style="font-size: 45px;"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        Course Content Not Yet Available
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Your payment must be validated before the
+                        Training Committee can assign your webinar schedule.
+                    </p>
+
+                </div>
+
+            @elseif(!$schedule)
+
+                <div class="text-center py-4">
+
+                    <i class="bi bi-calendar-event text-primary"
+                    style="font-size: 45px;"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        Awaiting Webinar Schedule
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Your payment has been validated.
+                        The Training Committee will provide your webinar
+                        schedule and meeting link soon.
+                    </p>
+
+                </div>
+
+            @else
+
+                <div class="mb-4">
+
+                    <span class="badge bg-success mb-3">
+                        Webinar Scheduled
+                    </span>
+
+                    <h5 class="fw-bold">
+                        Your Webinar Details
+                    </h5>
+
+                    <div class="row g-3 mt-2">
+
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">
+                                Webinar Date
+                            </small>
+
+                            <strong>
+                                {{ $schedule->webinar_date->format('F d, Y') }}
+                            </strong>
+                        </div>
+
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">
+                                Start Time
+                            </small>
+
+                            <strong>
+                                {{ \Carbon\Carbon::parse($schedule->start_time)->format('h:i A') }}
+                            </strong>
+                        </div>
+
+                        <div class="col-md-4">
+                            <small class="text-muted d-block">
+                                End Time
+                            </small>
+
+                            <strong>
+                                {{ \Carbon\Carbon::parse($schedule->end_time)->format('h:i A') }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+
+                    <a href="{{ $schedule->webinar_link }}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-primary">
+
+                        <i class="bi bi-camera-video me-1"></i>
+                        Join Webinar
+
+                    </a>
+
+                    @if($schedule->assessment_enabled)
+
+                        <a href="#"
+                        class="btn btn-success">
+
+                            <i class="bi bi-clipboard-check me-1"></i>
+                            Take Course Assessment
+
+                        </a>
+
+                    @else
+
+                        <button class="btn btn-outline-secondary" disabled>
+                            <i class="bi bi-lock me-1"></i>
+                            Assessment Not Yet Available
+                        </button>
+
+                    @endif
+
+                </div>
+
+            @endif
+
+        </div>
+
+    </div>
+
+</div>
+
+@endsection

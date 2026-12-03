@@ -76,4 +76,19 @@ class User extends Authenticatable
     {
         return $this->hasMany(RegistrationReview::class, 'reviewer_id', 'user_id');
     }
+
+    public function userCourses(): HasMany
+    {
+        return $this->hasMany(UserCourse::class, 'user_id', 'user_id');
+    }
+
+    public function paymentReviews(): HasMany
+    {
+        return $this->hasMany(PaymentReview::class, 'reviewed_by', 'user_id');
+    }
+
+    public function createdTrainingSchedules(): HasMany
+    {
+        return $this->hasMany(TrainingSchedule::class, 'scheduled_by', 'user_id');
+    }
 }

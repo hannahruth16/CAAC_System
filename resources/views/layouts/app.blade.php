@@ -63,16 +63,33 @@
             </div>
 
             {{-- Dashboard --}}
-            <a href="{{ route('dashboard') }}"
-               class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
-               title="Dashboard">
+            @if (Auth::check() && Auth::user()->role_id == 7)
 
-                <i class="bi bi-speedometer2"></i>
-                <span>Dashboard</span>
+                {{-- Treasurer Dashboard --}}
+                <a href="{{ route('treasurer.dashboard') }}"
+                class="nav-link {{ request()->routeIs('treasurer.dashboard') ? 'active' : '' }}"
+                title="Treasurer Dashboard">
 
-            </a>
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
 
-            {{-- Administrator Menus --}}
+                </a>
+
+            @else
+
+                {{-- Regular Dashboard --}}
+                <a href="{{ route('dashboard') }}"
+                class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}"
+                title="Dashboard">
+
+                    <i class="bi bi-speedometer2"></i>
+                    <span>Dashboard</span>
+
+                </a>
+
+            @endif
+
+            {{-- ADMINISTRATOR MENUS --}}
             @if (Auth::check() && in_array(Auth::user()->role_id, [6, 4, 3]))
 
                 <div class="menu-label mt-3">
@@ -81,8 +98,8 @@
 
                 {{-- User Management --}}
                 <a href="{{ route('admin.users.index') }}"
-                   class="nav-link {{ request()->routeIs('admin.users.index') ? 'active' : '' }}"
-                   title="User Management">
+                class="nav-link {{ request()->routeIs('admin.users.index') ? 'active' : '' }}"
+                title="User Management">
 
                     <i class="bi bi-people"></i>
                     <span>User Management</span>
@@ -91,33 +108,21 @@
 
                 {{-- Registration Management --}}
                 <a href="{{ route('admin.users.registration-management') }}"
-                   class="nav-link {{ request()->routeIs('admin.users.registration-management') ? 'active' : '' }}"
-                   title="Registration Management">
+                class="nav-link {{ request()->routeIs('admin.users.registration-management') ? 'active' : '' }}"
+                title="Registration Management">
 
                     <i class="bi bi-person-lines-fill"></i>
                     <span>Registration Management</span>
 
                 </a>
 
-                {{-- Course Management --}}
-                <a href="{{ route('admin.courses.course-management') }}"
-                   class="nav-link {{ request()->routeIs('admin.courses.course-management') ? 'active' : '' }}"
-                   title="Registration Management">
-
-                    <i class="bi bi-person-lines-fill"></i>
-                    <span>Course Management</span>
-
-                </a>
-
-                {{-- NORMAL USER SIDEBAR --}}
-                @else
+            {{-- NORMAL USER SIDEBAR --}}
+            @elseif (Auth::check() && in_array(Auth::user()->role_id, [1, 2]))
 
                 <div class="menu-label mt-3">
                     Learning
                 </div>
 
-                {{-- COURSES PARENT --}}
-                
                 {{-- COURSES --}}
                 <div class="sidebar-dropdown">
 
@@ -138,7 +143,7 @@
 
                         {{-- Mandatory --}}
                         <a href="{{ route('user.courses.mandatory-course') }}"
-                        class="nav-link {{ request()->routeIs('user.courses.mandatory-course') ? 'active' : ''}}">
+                        class="nav-link {{ request()->routeIs('user.courses.mandatory-course') ? 'active' : '' }}">
 
                             <i class="bi bi-bookmark-check"></i>
                             <span>Mandatory</span>
@@ -156,18 +161,44 @@
 
                     </div>
 
-                </div>        
-
+                </div>
 
                 {{-- MY PROFILE --}}
                 <a href=""
                 class="nav-link">
+
                     <i class="bi bi-person-circle"></i>
                     <span>My Profile</span>
+
                 </a>
 
             @endif
 
+            @if (Auth::check() && in_array(Auth::user()->role_id, [6, 8]))
+            {{-- Course Management --}}
+                <a href="{{ route('admin.courses.course-management') }}"
+                class="nav-link {{ request()->routeIs('admin.courses.course-management') ? 'active' : '' }}"
+                title="Course Management">
+
+                    <i class="bi bi-book"></i>
+                    <span>Course Management</span>
+
+                </a>
+            @endif
+
+            @if (Auth::check() && in_array(Auth::user()->role_id, [6, 7]))
+
+            {{-- List of Payments --}}
+                <a href="{{ route('treasurer.list-of-payment') }}"
+                class="nav-link {{ request()->routeIs('treasurer.list-of-payment') ? 'active' : '' }}"
+                title="Treasurer Dashboard">
+
+                    <i class="bi bi-speedometer2"></i>
+                    <span>List of Payments</span>
+
+                </a>
+
+            @endif
 
         </div>
 

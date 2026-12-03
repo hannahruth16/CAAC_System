@@ -14,8 +14,10 @@ class RoleSeeder extends Seeder
             'Member',
             'Application Reviewer',
             'Board Approver',
-            'Cashier',
+            'Accountant',
             'Administrator',
+            'Treasurer',
+            'Training Committee',
         ];
 
         foreach ($roles as $role) {

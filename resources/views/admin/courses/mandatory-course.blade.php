@@ -5,10 +5,11 @@
 
 @section('content')
 
-<div class="container-fluid">
+<div class="container-fluid py-4">
 
     {{-- PAGE HEADER --}}
     <div class="card border-0 shadow-sm heading-card mb-4">
+
         <div class="card-body p-4">
 
             <h3 class="fw-bold mb-2" style="color: #00441b;">
@@ -21,55 +22,89 @@
             </p>
 
         </div>
+
     </div>
+
 
     {{-- COURSE SUMMARY --}}
     <div class="row g-3 mb-4">
 
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm">
+
+            <div class="card border-0 shadow-sm h-100">
+
                 <div class="card-body">
+
                     <div class="d-flex justify-content-between align-items-center">
+
                         <div>
                             <p class="text-muted mb-1">Total Courses</p>
+
                             <h3 class="fw-bold mb-0">
                                 {{ $mandatory_courses->count() }}
                             </h3>
                         </div>
+
                         <i class="bi bi-book fs-1" style="color: #00441b;"></i>
+
                     </div>
+
                 </div>
+
             </div>
+
         </div>
 
+
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm">
+
+            <div class="card border-0 shadow-sm h-100">
+
                 <div class="card-body">
+
                     <div class="d-flex justify-content-between align-items-center">
+
                         <div>
                             <p class="text-muted mb-1">Completed</p>
+
                             <h3 class="fw-bold text-success mb-0">0</h3>
                         </div>
+
                         <i class="bi bi-check-circle fs-1 text-success"></i>
+
                     </div>
+
                 </div>
+
             </div>
+
         </div>
 
+
         <div class="col-md-4">
-            <div class="card border-0 shadow-sm">
+
+            <div class="card border-0 shadow-sm h-100">
+
                 <div class="card-body">
+
                     <div class="d-flex justify-content-between align-items-center">
+
                         <div>
                             <p class="text-muted mb-1">Pending</p>
+
                             <h3 class="fw-bold text-warning mb-0">
                                 {{ $mandatory_courses->count() }}
                             </h3>
                         </div>
+
                         <i class="bi bi-clock-history fs-1 text-warning"></i>
+
                     </div>
+
                 </div>
+
             </div>
+
         </div>
 
     </div>
@@ -78,74 +113,202 @@
     <div class="card border-0 shadow-sm">
 
         <div class="card-header bg-white py-3">
-            <h5 class="mb-0">
-                <i class="bi bi-list-check me-2"></i>
+
+            <h5 class="mb-0 fw-semibold">
+                <i class="bi bi-journal-bookmark me-2 text-primary"></i>
                 Required Courses
             </h5>
+
         </div>
 
-        <div class="card-body">
+        <div class="card-body p-4">
 
-            <div class="table-responsive">
+            @forelse($mandatory_courses as $course)
 
-                <table class="table table-hover align-middle">
+                @php
+                    $userCourse = $course->userCourses->first();
+                    $payment = $userCourse?->latestPayment;
+                @endphp
 
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>Course Name</th>
-                            <th>Description</th>
-                            <th>Type</th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
+                @if($loop->first)
+                    <div class="row g-4">
+                @endif
 
-                    <tbody>
+                <div class="col-xl-4 col-md-6">
 
-                        @forelse ($mandatory_courses as $course)
+                    <div class="card border-0 shadow-sm h-100 overflow-hidden">
 
-                            <tr>
-                                <td>{{ $loop->iteration }}</td>
+                        {{-- COURSE IMAGE --}}
+                        @if($course->course_image)
 
-                                <td class="fw-semibold">
-                                    {{ $course->course_name }}
-                                </td>
+                            <img src="{{ asset('storage/' . $course->course_image) }}"
+                                 alt="{{ $course->course_name }}"
+                                 class="card-img-top"
+                                 style="height: 190px; object-fit: cover;">
 
-                                <td>
-                                    {{ $course->course_description }}
-                                </td>
+                        @else
 
-                                <td>
-                                    <span class="badge bg-primary">
-                                        Mandatory
+                            <div class="bg-light d-flex align-items-center justify-content-center"
+                                 style="height: 190px;">
+
+                                <div class="text-center text-muted">
+                                    <i class="bi bi-image fs-1"></i>
+                                    <p class="small mb-0">No course image</p>
+                                </div>
+
+                            </div>
+
+                        @endif
+
+                        {{-- COURSE DETAILS --}}
+                        <div class="card-body d-flex flex-column p-4">
+
+                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+
+                                <span class="badge bg-primary">
+                                    {{ $course->course_code }}
+                                </span>
+
+                                <span class="badge bg-success">
+                                    Mandatory
+                                </span>
+
+                            </div>
+
+                            {{-- PAYMENT STATUS --}}
+                            <div class="mb-3">
+
+                                <small class="text-muted d-block mb-1">
+                                    Payment Status
+                                </small>
+
+                                @if($course->course_amount <= 0)
+
+                                    <span class="badge bg-info text-dark">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        No Payment Required
                                     </span>
-                                </td>
 
-                                <td>
-                                    <a href="#" class="btn btn-sm btn-primary">
-                                        View Course
-                                    </a>
-                                </td>
-                            </tr>
+                                @elseif(!$payment)
 
-                        @empty
+                                    <span class="badge bg-secondary">
+                                        <i class="bi bi-hourglass me-1"></i>
+                                        Not Yet Enrolled
+                                    </span>
 
-                            <tr>
-                                <td colspan="5" class="text-center text-muted py-4">
-                                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
-                                    No mandatory courses found.
-                                </td>
-                            </tr>
+                                @elseif($payment->payment_status === 'pending')
 
-                        @endforelse
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-clock-history me-1"></i>
+                                        Payment Submitted
+                                    </span>
+                                
+                                @elseif($payment->payment_status === 'resubmitted')
 
-                    </tbody>
+                                    <span class="badge bg-info text-dark">
+                                        <i class="bi bi-clock-history me-1"></i>
+                                        Payment Resubmitted
+                                    </span>
 
-                </table>
+                                @elseif($payment->payment_status === 'verified')
 
-            </div>
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle-fill me-1"></i>
+                                        Payment Verified
+                                    </span>
+
+                                @elseif($payment->payment_status === 'returned')
+
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-arrow-return-left me-1"></i>
+                                        Returned - Action Required
+                                    </span>
+
+                                @elseif($payment->payment_status === 'rejected')
+
+                                    <span class="badge bg-danger">
+                                        <i class="bi bi-x-circle-fill me-1"></i>
+                                        Payment Rejected
+                                    </span>
+
+                                @endif
+
+                            </div>
+
+                            <h5 class="fw-bold mb-2">
+                                {{ $course->course_name }}
+                            </h5>
+
+                            <p class="text-muted small mb-3"
+                               style="min-height: 60px;">
+
+                                {{ Str::limit($course->course_description, 110) }}
+
+                            </p>
+
+
+                            <div class="mt-auto">
+
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+
+                                    <small class="text-muted">
+                                        <i class="bi bi-book me-1"></i>
+                                        Version {{ $course->course_version }}
+                                    </small>
+
+                                    <small class="fw-semibold">
+                                        @if($course->course_amount > 0)
+                                            ₱{{ number_format($course->course_amount, 2) }}
+                                        @else
+                                            Free
+                                        @endif
+                                    </small>
+
+                                </div>
+
+
+                                <a href="{{ route('user.courses.view', $course->course_id) }}"
+                                   class="btn btn-primary w-100">
+
+                                    <i class="bi bi-eye me-1"></i>
+                                    View Course
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                @if($loop->last)
+                    </div>
+                @endif
+
+            @empty
+
+                <div class="text-center py-5">
+
+                    <i class="bi bi-journal-x text-muted"
+                       style="font-size: 55px;"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        No Mandatory Courses Available
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        There are currently no published mandatory courses.
+                        Please check again later.
+                    </p>
+
+                </div>
+
+            @endforelse
 
         </div>
+
     </div>
 
 </div>

@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\BelongsToMany;
-use Illuminate\Database\Eloquent\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
 {
@@ -13,6 +13,8 @@ class Course extends Model
         'course_code',
         'course_name',
         'course_description',
+        'course_introduction',
+        'course_image',
         'course_amount',
         'course_status',
         'course_version',
@@ -24,5 +26,8 @@ class Course extends Model
         'is_mandatory' => 'boolean'
     ];
 
-    
+    public function userCourses(): HasMany
+    {
+        return $this->hasMany(UserCourse::class, 'course_id', 'course_id');
+    }
 }

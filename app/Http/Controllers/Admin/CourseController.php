@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Course;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use App\Models\UserCourse;
 
 
 class CourseController extends Controller
@@ -27,22 +29,31 @@ class CourseController extends Controller
     }
 
 
-    public function addCourse(Request $request) {
+    public function addCourse(Request $request)
+    {
         $validated = $request->validate([
-            'course_code'        => 'required|string|max:255',
-            'course_name'        => 'required|string|max:255',
+            'course_code' => 'required|string|max:255',
+            'course_name' => 'required|string|max:255',
             'course_description' => 'required|string',
-            'course_amount'      => 'required|numeric|min:0',
-            'course_status'      => 'required|in:Draft,Publish',
-            'course_version'     => 'required|string|max:50',
-            'is_mandatory'       => 'required|boolean',
+            'course_introduction' => 'required|string',
+            'course_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'course_amount' => 'required|numeric|min:0',
+            'course_status' => 'required|in:Draft,Publish',
+            'course_version' => 'required|string|max:50',
+            'is_mandatory' => 'required|boolean',
         ]);
+
+        // Upload course image
+        if ($request->hasFile('course_image')) {
+            $validated['course_image'] = $request->file('course_image')
+                ->store('courses', 'public');
+        }
 
         Course::create($validated);
 
         return redirect()
-         ->route('admin.courses.course-management')
-         ->with('success', 'Course successfully added!');
+            ->route('admin.courses.course-management')
+            ->with('success', 'Course successfully added!');
     }
 
     public function viewCourse($course_id) {
@@ -56,42 +67,94 @@ class CourseController extends Controller
 
         return view('admin.courses.edit-course', compact('course'));
     }
-
+    
     public function updateCourse(Request $request, $course_id)
     {
-        $request->validate([
+        $course = Course::findOrFail($course_id);
+
+        $validated = $request->validate([
             'course_code' => 'required|string|max:255',
             'course_name' => 'required|string|max:255',
             'course_description' => 'required|string',
+            'course_introduction' => 'required|string',
+            'course_image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+            'remove_course_image' => 'nullable|boolean',
             'course_status' => 'required|in:Draft,Publish',
             'is_mandatory' => 'required|boolean',
             'course_amount' => 'required|numeric|min:0',
-            'course_version' => 'required|string|max:255',
+            'course_version' => 'required|string|max:50',
         ]);
 
-        $course = Course::findOrFail($course_id);
+        // Remove existing image
+        if ($request->boolean('remove_course_image') && $course->course_image) {
 
-        $course->update([
-            'course_code' => $request->course_code,
-            'course_name' => $request->course_name,
-            'course_description' => $request->course_description,
-            'course_status' => $request->course_status,
-            'is_mandatory' => $request->is_mandatory,
-            'course_amount' => $request->course_amount,
-            'course_version' => $request->course_version,
-        ]);
+            Storage::disk('public')->delete($course->course_image);
+
+            $validated['course_image'] = null;
+        }
+
+        // Upload replacement image
+        if ($request->hasFile('course_image')) {
+
+            if ($course->course_image) {
+                Storage::disk('public')->delete($course->course_image);
+            }
+
+            $validated['course_image'] = $request->file('course_image')
+                ->store('courses', 'public');
+        }
+
+        // Remove the control field before updating
+        unset($validated['remove_course_image']);
+
+        $course->update($validated);
 
         return redirect()
-            ->route('admin.courses.course-management')
+            ->route('admin.courses.viewCourse', $course->course_id)
             ->with('success', 'Course updated successfully!');
     }
 
+    //User views
+    public function showMandatoryCourse()
+    {
+        $mandatory_courses = Course::where('is_mandatory', true)
+            ->where('course_status', 'Publish')
+            ->with([
+                'userCourses' => function ($query) {
+                    $query->where(
+                        'user_id',
+                        auth()->user()->user_id
+                    )->with('latestPayment');
+                }
+            ])
+            ->latest()
+            ->get();
 
+        return view('admin.courses.mandatory-course', compact(
+            'mandatory_courses'
+        ));
+    }
 
-    public function showMandatoryCourse() {
-        $mandatory_courses = Course::where('is_mandatory', true)->get();
+    public function viewUserCourse($course_id)
+    {
+        $course = Course::where('course_id', $course_id)
+            ->where('is_mandatory', true)
+            ->where('course_status', 'Publish')
+            ->firstOrFail();
 
-        return view('admin.courses.mandatory-course', compact('mandatory_courses'));
+        $userCourse = UserCourse::with([
+            'payments.reviews.reviewer',
+            'latestPayment.latestReview.reviewer',
+            'latestSchedule',
+        ])
+        ->where('user_id', auth()->user()->user_id)
+        ->where('course_id', $course->course_id)
+        ->first();
+
+        return view('admin.courses.user-view-course', compact(
+            'course',
+            'userCourse'
+        ));
     }
 
     public function showNonMandatoryCourse() {
@@ -100,5 +163,4 @@ class CourseController extends Controller
         return view('admin.courses.non-mandatory-course', compact('non_mandatory_courses'));
     }
 
- 
 }
