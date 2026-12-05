@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\User\CoursePaymentController;
 use App\Http\Controllers\Treasurer\TreasurerPaymentController;
 use App\Http\Controllers\Admin\AssessmentController;
+use App\Http\Controllers\TrainingCommittee\TrainingCommitteeController;
 
 // Show login page
 Route::get('/', [LoginController::class, 'showLoginForm'])
@@ -87,6 +88,12 @@ Route::middleware(['auth'])
 
         Route::put('/courses/edit-course/{id}', [CourseController::class, 'updateCourse'])
             ->name('courses.updateCourse');        
+
+        Route::get('/trainingCommittee/dashboard', [TrainingCommitteeController::class, 'index'])
+            ->name('trainingCommittee.dashboard');  
+
+        Route::get('/trainingCommittee/list-verified-enrollments', [TrainingCommitteeController::class, 'listVerifiedEnrollments'])
+            ->name('trainingCommittee.list-verified-enrollments');  
         
         // Assessment Management Routes
         Route::get('/assessments/assessment', [AssessmentController::class, 'index'])
