@@ -14,53 +14,52 @@ class UserManagementController extends Controller
     /**
      * Display the User Management page.
      */
+    public function index(Request $request)
+    {
+        $statuses = [
+            'active',
+            'deactivated',
+            'blocked',
+        ];
 
-public function index(Request $request)
-{
-    $statuses = [
-        'active',
-        'deactivated',
-        'blocked',
-    ];
+        // Get account counts for blocked
+        $blockedCount = User::where('account_status', 'blocked')->count();
 
-    // Get account counts for blocked
-    $blockedCount = User::where('account_status', 'blocked')->count();
+        // Default tab
+        $status = strtolower($request->query('status', 'active'));
 
-    // Default tab
-    $status = strtolower($request->query('status', 'active'));
+        // Validate selected status
+        if (!in_array($status, $statuses, true)) {
+            $status = 'active';
+        }
 
-    // Validate selected status
-    if (!in_array($status, $statuses, true)) {
-        $status = 'active';
+        // Retrieve user accounts only
+        $query = User::with('role')
+            ->where('account_status', $status);
+
+        // Search username and email
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+
+            $query->where(function ($q) use ($search) {
+                $q->where('username', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        // Pagination
+        $users = $query
+            ->orderBy('user_id', 'desc')
+            ->paginate(10)
+            ->withQueryString();
+
+        return view('admin.user-management.index', compact(
+            'users',
+            'statuses',
+            'status',
+            'blockedCount'
+        ));
     }
-
-    // Retrieve user accounts only
-    $query = User::with('role')
-        ->where('account_status', $status);
-
-    // Search username and email
-    if ($request->filled('search')) {
-        $search = $request->input('search');
-
-        $query->where(function ($q) use ($search) {
-            $q->where('username', 'like', "%{$search}%")
-                ->orWhere('email', 'like', "%{$search}%");
-        });
-    }
-
-    // Pagination
-    $users = $query
-        ->orderBy('user_id', 'desc')
-        ->paginate(10)
-        ->withQueryString();
-
-    return view('admin.user-management.index', compact(
-        'users',
-        'statuses',
-        'status',
-        'blockedCount'
-    ));
-}
 
  
     /**

@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\RegistrationManagementController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\User\CoursePaymentController;
 use App\Http\Controllers\Treasurer\TreasurerPaymentController;
+use App\Http\Controllers\TrainingCommittee\TrainingCommitteeController;
 
 // Show login page
 Route::get('/', [LoginController::class, 'showLoginForm'])
@@ -159,6 +160,34 @@ Route::middleware(['auth'])
 
         Route::get('/list-of-payment', [TreasurerPaymentController::class, 'paymentManagement'])
         ->name('list-of-payment');
+    });
+
+    Route::middleware(['auth'])
+        ->prefix('trainingCommittee')
+        ->name('trainingCommittee.')
+        ->group(function () {
+
+        // Training Committee Dashboard
+        Route::get('/dashboard', [TrainingCommitteeController::class, 'index'])
+            ->name('dashboard');
+
+        // Assign Webinar Schedule
+        Route::get('/courses/{userCourse}/assign', [TrainingCommitteeController::class, 'create'])
+            ->name('assign');
+
+        Route::post('/courses/{userCourse}/assign', [TrainingCommitteeController::class, 'store'])
+            ->name('store');
+
+        // Edit Webinar Schedule
+        Route::get('/courses/{userCourse}/edit', [TrainingCommitteeController::class, 'edit'])
+            ->name('edit');
+
+        Route::put('/courses/{userCourse}/update', [TrainingCommitteeController::class, 'update'])
+            ->name('update');
+        
+        Route::get('/list-verified-enrollments', [TrainingCommitteeController::class, 'listVerifiedEnrollments'])
+            ->name('list-verified-enrollments');
+
     });
 
     Route::get('/payment/{id}/proof',
