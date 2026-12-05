@@ -297,7 +297,7 @@ class TreasurerPaymentController extends Controller
             // 'All',
         ];
 
-        $status = $request->get('status', 'All');
+        $status = $request->get('status', 'Submitted');
 
         if (!in_array($status, $statuses)) {
             $status = 'All';

@@ -15,6 +15,15 @@ class UserCourse extends Model
         'enrollment_status',
     ];
 
+    public function latestSchedule(): HasOne
+    {
+        return $this->hasOne(
+            TrainingSchedule::class,
+            'user_course_id',
+            'id'
+        )->latestOfMany();
+    }
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id', 'user_id');
@@ -38,11 +47,6 @@ class UserCourse extends Model
     public function trainingSchedules(): HasMany
     {
         return $this->hasMany(TrainingSchedule::class, 'user_course_id');
-    }
-
-    public function latestSchedule(): HasOne
-    {
-        return $this->hasOne(TrainingSchedule::class, 'user_course_id')->latestOfMany();
     }
 
     public function courses()

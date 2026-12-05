@@ -77,7 +77,19 @@
 
                 </a>
 
-            @else
+            @elseif (Auth::check() && Auth::user()->role_id == 8)
+
+                {{-- Training Committee Dashboard --}}
+                <a href="{{ route('trainingCommittee.dashboard') }}"
+                class="nav-link {{ request()->routeIs('trainingCommittee.dashboard') ? 'active' : '' }}"
+                title="Training Committee Dashboard">
+
+                        <i class="bi bi-calendar2-week"></i>
+                        <span>Dashboard</span>
+
+                </a>
+
+             @else
 
                 {{-- REGULAR DASHBOARD --}}
                 <a href="{{ route('dashboard') }}"
@@ -258,6 +270,18 @@
 
             @endif
 
+            @if(Auth::check() && in_array(Auth::user()->role_id, [6, 8]))
+
+                <a href="{{ route('trainingCommittee.list-verified-enrollments') }}"
+                class="nav-link {{ request()->routeIs('trainingCommittee.list-verified-enrollments') ? 'active' : '' }}"
+                title="List of Verified Enrollments">
+
+                    <i class="bi bi-people me-2"></i>
+                    <span>Verified Enrollments</span>
+
+                </a>
+
+            @endif
 
         </div>
 

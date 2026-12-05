@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -12,26 +11,28 @@ return new class extends Migration
         Schema::create('training_schedules', function (Blueprint $table) {
             $table->id();
 
+            // User's course enrollment
             $table->foreignId('user_course_id')
+                ->unique()
                 ->constrained('user_courses')
                 ->cascadeOnDelete();
 
+            // Webinar details
             $table->date('webinar_date');
-
             $table->time('start_time');
             $table->time('end_time');
+            $table->string('webinar_link', 2048);
 
-            $table->text('webinar_link');
-
-            $table->unsignedBigInteger('scheduled_by');
-
+            // Assessment availability
             $table->boolean('assessment_enabled')->default(false);
 
-            $table->timestamps();
+            // Training Committee personnel who assigned the schedule
+            $table->foreignId('assigned_by')
+                ->nullable()
+                ->constrained(table: 'users', column: 'user_id')
+                ->nullOnDelete();
 
-            $table->foreign('scheduled_by')
-                ->references('user_id')
-                ->on('users');
+            $table->timestamps();
         });
     }
 

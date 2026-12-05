@@ -7,14 +7,16 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TrainingSchedule extends Model
 {
+    protected $table = 'training_schedules';
+
     protected $fillable = [
         'user_course_id',
         'webinar_date',
         'start_time',
         'end_time',
         'webinar_link',
-        'scheduled_by',
         'assessment_enabled',
+        'assigned_by',
     ];
 
     protected function casts(): array
@@ -27,11 +29,11 @@ class TrainingSchedule extends Model
 
     public function userCourse(): BelongsTo
     {
-        return $this->belongsTo(UserCourse::class, 'user_course_id');
+        return $this->belongsTo(UserCourse::class, 'user_course_id', 'id');
     }
 
-    public function scheduler(): BelongsTo
+    public function assignedBy(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'scheduled_by', 'user_id');
+        return $this->belongsTo(User::class, 'assigned_by', 'user_id');
     }
 }

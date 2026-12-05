@@ -60,6 +60,9 @@ public function login(Request $request)
         // Redirect users based on their role
         switch ($user->role_id) {
 
+            case 8: // Training Committee
+                return redirect()->route('trainingCommittee.dashboard');
+
             case 7: // Treasurer
                 return redirect()->route('treasurer.dashboard');
 
