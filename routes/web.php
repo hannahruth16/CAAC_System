@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\RegistrationManagementController;
 use App\Http\Controllers\Admin\CourseController;
 use App\Http\Controllers\User\CoursePaymentController;
 use App\Http\Controllers\Treasurer\TreasurerPaymentController;
+use App\Http\Controllers\Admin\AssessmentController;
 
 // Show login page
 Route::get('/', [LoginController::class, 'showLoginForm'])
@@ -86,6 +87,34 @@ Route::middleware(['auth'])
 
         Route::put('/courses/edit-course/{id}', [CourseController::class, 'updateCourse'])
             ->name('courses.updateCourse');        
+        
+        // Assessment Management Routes
+        Route::get('/assessments/assessment', [AssessmentController::class, 'index'])
+            ->name('assessments.assessment');
+
+        // Add Assessment Form
+        Route::get('/assessments/add-assessment', [AssessmentController::class, 'add'])
+            ->name('assessments.add');
+
+        // Store Assessment
+        Route::post('/assessments/store', [AssessmentController::class, 'store'])
+            ->name('assessments.store');
+
+        // View Assessment
+        Route::get('/assessments/view-assessment/{id}', [AssessmentController::class, 'view'])
+            ->name('assessments.view');
+
+        // Edit Assessment Form
+        Route::get('/assessments/edit-assessment/{id}', [AssessmentController::class, 'edit'])
+            ->name('assessments.edit');
+
+        // Update Assessment
+        Route::put('/assessments/update-assessment/{id}', [AssessmentController::class, 'update'])
+            ->name('assessments.update');
+
+        // Delete Assessment
+        Route::delete('/assessments/delete-assessment/{id}', [AssessmentController::class, 'delete'])
+            ->name('assessments.delete');
 
 });
 

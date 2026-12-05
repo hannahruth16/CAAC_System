@@ -6,43 +6,56 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
-            $table->user_id();
-            $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
-            $table->rememberToken();
+        Schema::create('assessments', function (Blueprint $table) {
+
+            $table->id('assessment_id');
+
+            // Course Foreign Key
+            $table->foreignId('course_id')
+                ->constrained('courses', 'course_id')
+                ->cascadeOnDelete();
+
+            // Assessment Information
+            $table->string('assessment_code', 50)->unique();
+            $table->string('assessment_title');
+            $table->text('description')->nullable();
+
+            $table->enum('assessment_type', [
+                'multiple_choice'
+            ])->default('multiple_choice');
+
+            $table->enum('status', [
+                'Draft',
+                'Published'
+            ])->default('Draft');
+
+            $table->decimal('passing_score', 5, 2)->default(0);
+
+            // Created By Foreign Key
+            $table->unsignedBigInteger('created_by')->nullable();
+
+            $table->foreign('created_by')
+                ->references('user_id')
+                ->on('users')
+                ->nullOnDelete();
+
+            // Updated By Foreign Key
+            $table->unsignedBigInteger('updated_by')->nullable();
+
+            $table->foreign('updated_by')
+                ->references('user_id')
+                ->on('users')
+                ->nullOnDelete();
+
             $table->timestamps();
-        });
 
-        Schema::create('password_reset_tokens', function (Blueprint $table) {
-            $table->string('email')->primary();
-            $table->string('token');
-            $table->timestamp('created_at')->nullable();
-        });
-
-        Schema::create('sessions', function (Blueprint $table) {
-            $table->string('id')->primary();
-            $table->foreignId('user_id')->nullable()->index();
-            $table->string('ip_address', 45)->nullable();
-            $table->text('user_agent')->nullable();
-            $table->longText('payload');
-            $table->integer('last_activity')->index();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
-        Schema::dropIfExists('sessions');
+        Schema::dropIfExists('assessments');
     }
 };
