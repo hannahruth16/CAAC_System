@@ -7,14 +7,24 @@
 <div class="container py-5">
 
     {{-- Header --}}
-    <div class="mb-4">
-        <h2 class="heading">
+    <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+            <h2 class="heading">
             Course Management
-        </h2>
+            </h2>
 
-        <p class="text-muted">
-            Manage and review available Courses and Trainings.
-        </p>
+            <p class="text-muted">
+                Manage and review available Courses and Trainings.
+            </p>
+        </div>
+
+        {{-- Add Course Button --}}
+        <a href="{{ route ('admin.courses.create-course') }}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Course
+        </a>
+           
     </div>
 
     {{-- Success Message --}}
@@ -26,18 +36,7 @@
 
     {{-- Main Card --}}
     <div class="card border-0 shadow-sm">
-
         <div class="card-body">
-
-            {{-- Add Course Button --}}
-            <div class="d-flex justify-content-end mb-3">
-                <a href="{{ route ('admin.courses.create-course') }}"
-                   class="btn btn-primary">
-                    <i class="bi bi-plus-circle me-1"></i>
-                    Add Course
-                </a>
-            </div>
-
             {{-- Search --}}
             <form method="GET"
                   action="{{ route('admin.courses.course-management') }}"
@@ -113,18 +112,20 @@
 
                                 {{-- Action Buttons --}}
                                 <td class="text-center">
-                                    <a href="{{ route('admin.courses.viewCourse', $course->course_id) }}"
-                                        class="btn btn-sm btn-outline-primary">
-                                        <i class="bi bi-eye me-1"></i>
-                                        View
-                                    </a>
                                     <div class="d-flex justify-content-center gap-1 flex-wrap">
+
+                                        <a href="{{ route('admin.courses.viewCourse', $course->course_id) }}"
+                                            class="btn btn-sm btn-outline-primary" title="View Course">
+                                            <i class="bi bi-eye"></i>
+                                            <!-- View -->
+                                        </a>
+
                                         {{-- Edit --}}
                                         <a href="{{ route('admin.courses.editCourse', $course->course_id )}}"
                                            class="btn btn-sm btn-outline-primary"
                                            title="Edit Course">
                                             <i class="bi bi-pencil-square"></i>
-                                            Edit
+                                            <!-- Edit -->
                                         </a>
 
                                         {{-- Delete --}}
@@ -139,7 +140,7 @@
                                                     class="btn btn-sm btn-outline-danger"
                                                     title="Delete Course">
                                                 <i class="bi bi-trash"></i>
-                                                Delete
+                                                <!-- Delete -->
                                             </button>
 
                                         </form>

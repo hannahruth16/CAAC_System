@@ -8,14 +8,25 @@
 <div class="container py-5">
 
     {{-- Header --}}
-    <div class="mb-4">
-        <h2 class="heading">
-            Assessment Management
-        </h2>
+    <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+            <h2 class="heading">
+                Assessment Management
+            </h2>
 
-        <p class="text-muted">
-            Manage and review available course assessments and examinations.
-        </p>
+            <p class="text-muted">
+                Manage and review available Assessments.
+            </p>
+        </div>
+        {{-- Add Assessment Button --}}
+        <a href="{{ route('admin.assessments.add') }}"
+            class="btn btn-primary">
+
+            <i class="bi bi-plus-circle me-1"></i>
+            Add Assessment
+
+        </a>
+
     </div>
 
     {{-- Success Message --}}
@@ -49,20 +60,6 @@
     <div class="card border-0 shadow-sm">
 
         <div class="card-body">
-
-            {{-- Add Assessment Button --}}
-            <div class="d-flex justify-content-end mb-3">
-
-                <a href="{{ route('admin.assessments.add') }}"
-                   class="btn btn-primary">
-
-                    <i class="bi bi-plus-circle me-1"></i>
-                    Add Assessment
-
-                </a>
-
-            </div>
-
             {{-- Search --}}
             <form method="GET"
                   action="{{ route('admin.assessments.assessment') }}"
@@ -170,7 +167,7 @@
 
                                         {{-- View --}}
                                         <a href="{{ route('admin.assessments.view', $assessment->assessment_id) }}"
-                                           class="btn btn-sm btn-info"
+                                           class="btn btn-sm btn-outline-primary"
                                            title="View Assessment">
 
                                             <i class="bi bi-eye"></i>
@@ -179,15 +176,23 @@
 
                                         {{-- Edit --}}
                                         <a href="{{ route('admin.assessments.edit', $assessment->assessment_id) }}"
-                                           class="btn btn-sm btn-warning"
+                                           class="btn btn-sm btn-outline-primary"
                                            title="Edit Assessment">
 
                                             <i class="bi bi-pencil-square"></i>
 
                                         </a>
 
+                                        {{-- Manage Questions --}}
+                                        <a href="{{ route('admin.assessments.questions', $assessment->assessment_id) }}"
+                                            class="btn btn-sm btn-outline-primary" 
+                                            title="Manage Questions">
+
+                                            <i class="bi bi-list-check"></i>
+                                        </a>
+
                                         {{-- Delete --}}
-                                        <!-- <form action="{{ route('admin.assessments.delete', $assessment->assessment_id) }}"
+                                        <form action="{{ route('admin.assessments.delete', $assessment->assessment_id) }}"
                                               method="POST"
                                               onsubmit="return confirm('Are you sure you want to delete this assessment?');">
 
@@ -195,14 +200,14 @@
                                             @method('DELETE')
 
                                             <button type="submit"
-                                                    class="btn btn-sm btn-danger"
+                                                    class="btn btn-sm btn-outline-danger"
                                                     title="Delete Assessment">
 
                                                 <i class="bi bi-trash"></i>
 
                                             </button>
 
-                                        </form> -->
+                                        </form>
 
                                     </div>
 

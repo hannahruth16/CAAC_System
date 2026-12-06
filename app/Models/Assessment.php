@@ -50,4 +50,9 @@ class Assessment extends Model
         return $this->belongsTo(User::class, 'updated_by', 'user_id');
     }
 
+    public function questions()
+    {
+        return $this->hasMany(AssessmentQuestion::class, 'assessment_id', 'assessment_id')->orderBy('order_number');
+    }
+
 }

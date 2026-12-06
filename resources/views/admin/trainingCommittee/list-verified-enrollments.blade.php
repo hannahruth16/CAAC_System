@@ -51,7 +51,7 @@
 
                     <li class="nav-item">
 
-                        <a href="{{ route('admin.trainingCommittee.list-verified-enrollments', [
+                        <a href="{{ route('trainingCommittee.list-verified-enrollments', [
                             'status' => $tab,
                             'search' => $search
                         ]) }}"
@@ -82,7 +82,7 @@
 
             {{-- SEARCH --}}
             <form method="GET"
-                  action="{{ route('admin.trainingCommittee.list-verified-enrollments') }}"
+                  action="{{ route('trainingCommittee.list-verified-enrollments') }}"
                   class="row g-2 mb-4">
 
                 <input type="hidden"
@@ -111,7 +111,7 @@
 
                 <div class="col-md-2">
 
-                    <a href="{{ route('admin.trainingCommittee.list-verified-enrollments', [
+                    <a href="{{ route('trainingCommittee.list-verified-enrollments', [
                         'status' => $status
                     ]) }}"
                        class="btn btn-outline-secondary w-100">

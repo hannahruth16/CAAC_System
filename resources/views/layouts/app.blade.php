@@ -272,8 +272,8 @@
 
             @if(Auth::check() && in_array(Auth::user()->role_id, [6, 8]))
 
-                <a href="{{ route('admin.trainingCommittee.list-verified-enrollments') }}"
-                class="nav-link {{ request()->routeIs('admin.trainingCommittee.list-verified-enrollments') ? 'active' : '' }}"
+                <a href="{{ route('trainingCommittee.list-verified-enrollments') }}"
+                class="nav-link {{ request()->routeIs('trainingCommittee.list-verified-enrollments') ? 'active' : '' }}"
                 title="List of Verified Enrollments">
 
                     <i class="bi bi-people me-2"></i>

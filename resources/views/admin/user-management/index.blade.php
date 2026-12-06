@@ -149,6 +149,7 @@
 
                                         <button type="button"
                                                 class="btn btn-sm btn-outline-primary"
+                                                title="View User"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#viewAccountModal"
                                                 data-view-user-id="{{ $user->user_id }}"
@@ -163,6 +164,7 @@
 
                                         <button type="button"
                                                 class="btn btn-primary"
+                                                title="Edit User"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#editAccountModal"
 

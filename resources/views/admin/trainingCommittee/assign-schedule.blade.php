@@ -247,7 +247,7 @@
                 {{-- ACTION BUTTONS --}}
                 <div class="d-flex justify-content-end gap-2 flex-wrap">
 
-                    <a href="{{ route('trainingCommittee.dashboard') }}"
+                    <a href="{{ route('trainingCommittee.list-verified-enrollments') }}"
                        class="btn btn-outline-secondary px-4">
                         <i class="bi bi-arrow-left me-1"></i>
                         Back

@@ -10,58 +10,60 @@ use Illuminate\Support\Facades\Auth;
 
 class TrainingCommitteeController extends Controller
 {
-    // Display users with verified course payments.
-    public function index()
-    {
-        // Total verified course enrollments
-        $totalVerified = UserCourse::whereHas('latestPayment', function ($query) {
-            $query->where('payment_status', 'verified');
-        })->count();
 
-        // Verified enrollments without a webinar schedule
-        $totalForScheduling = UserCourse::whereHas('latestPayment', function ($query) {
-            $query->where('payment_status', 'verified');
-        })
-        ->whereDoesntHave('latestSchedule')
-        ->count();
+// Display verified users who are not yet scheduled.
+public function index()
+{
+    // Total verified course enrollments
+    $totalVerified = UserCourse::whereHas('latestPayment', function ($query) {
+        $query->where('payment_status', 'verified');
+    })->count();
 
-        // Verified enrollments with an assigned schedule
-        $totalScheduled = UserCourse::whereHas('latestPayment', function ($query) {
-            $query->where('payment_status', 'verified');
-        })
-        ->whereHas('latestSchedule')
-        ->count();
+    // Verified enrollments without a webinar schedule
+    $totalForScheduling = UserCourse::whereHas('latestPayment', function ($query) {
+        $query->where('payment_status', 'verified');
+    })
+    ->whereDoesntHave('latestSchedule')
+    ->count();
 
-        // Schedules with an enabled assessment
-        $totalAssessmentEnabled = UserCourse::whereHas('latestPayment', function ($query) {
-            $query->where('payment_status', 'verified');
-        })
-        ->whereHas('latestSchedule', function ($query) {
-            $query->where('assessment_enabled', true);
-        })
-        ->count();
+    // Verified enrollments with an assigned schedule
+    $totalScheduled = UserCourse::whereHas('latestPayment', function ($query) {
+        $query->where('payment_status', 'verified');
+    })
+    ->whereHas('latestSchedule')
+    ->count();
 
-        // List of verified enrollments
-        $userCourses = UserCourse::with([
-            'user.registration',
-            'course',
-            'latestPayment',
-            'latestSchedule',
-        ])
-        ->whereHas('latestPayment', function ($query) {
-            $query->where('payment_status', 'verified');
-        })
-        ->latest()
-        ->paginate(10);
+    // Schedules with an enabled assessment
+    $totalAssessmentEnabled = UserCourse::whereHas('latestPayment', function ($query) {
+        $query->where('payment_status', 'verified');
+    })
+    ->whereHas('latestSchedule', function ($query) {
+        $query->where('assessment_enabled', true);
+    })
+    ->count();
 
-        return view('admin.trainingCommittee.dashboard', compact(
-            'userCourses',
-            'totalVerified',
-            'totalForScheduling',
-            'totalScheduled',
-            'totalAssessmentEnabled'
-        ));
-    }
+    // Display ONLY verified enrollments without a schedule
+    $userCourses = UserCourse::with([
+        'user.registration',
+        'course',
+        'latestPayment',
+        'latestSchedule',
+    ])
+    ->whereHas('latestPayment', function ($query) {
+        $query->where('payment_status', 'verified');
+    })
+    ->whereDoesntHave('latestSchedule')
+    ->latest()
+    ->paginate(10);
+
+    return view('admin.trainingCommittee.dashboard', compact(
+        'userCourses',
+        'totalVerified',
+        'totalForScheduling',
+        'totalScheduled',
+        'totalAssessmentEnabled'
+    ));
+}
 
     //Display the schedule assignment form.
     public function create(UserCourse $userCourse)
@@ -102,7 +104,7 @@ class TrainingCommitteeController extends Controller
             'webinar_link' => ['required', 'url', 'max:2048'],
         ]);
 
-        $validated['assessment_enabled'] = false;
+        $validated['assessment_enabled'] = true;
         $validated['assigned_by'] = Auth::user()->user_id;
 
         $userCourse->trainingSchedules()->create($validated);
@@ -111,12 +113,12 @@ class TrainingCommitteeController extends Controller
             ->route('trainingCommittee.dashboard')
             ->with('success', 'Webinar schedule successfully assigned.');
     }
-
-    //Display the schedule editing form.
+    
+    // Display the schedule editing form.
     public function edit(UserCourse $userCourse)
     {
         $userCourse->load([
-            'user',
+            'user.registration',
             'course',
             'latestPayment',
             'latestSchedule'
@@ -143,10 +145,8 @@ class TrainingCommitteeController extends Controller
     }
 
     // Update an existing webinar schedule.
-    public function update(
-        Request $request,
-        UserCourse $userCourse
-    ) {
+    public function update(Request $request, UserCourse $userCourse)
+    {
         $userCourse->load([
             'latestPayment',
             'latestSchedule'
@@ -191,7 +191,9 @@ class TrainingCommitteeController extends Controller
         $schedule->update($validated);
 
         return redirect()
-            ->route('trainingCommittee.dashboard')
+            ->route('trainingCommittee.edit', [
+                'userCourse' => $userCourse->id
+            ])
             ->with(
                 'success',
                 'Webinar schedule successfully updated.'

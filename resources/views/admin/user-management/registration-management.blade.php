@@ -173,7 +173,7 @@
 
                                 <td class="text-center">
                                     <a href="{{ route('admin.users.registration', $registration->user_id) }}"
-                                        class="btn btn-sm btn-outline-primary">
+                                        class="btn btn-sm btn-outline-primary" title="View Registration">
 
                                         <i class="bi bi-eye"></i>
 

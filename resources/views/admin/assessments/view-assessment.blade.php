@@ -7,15 +7,23 @@
 <div class="container py-5">
 
     {{-- Header --}}
-    <div class="mb-4">
-
-        <h2 class="heading">
+    <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+            <h2 class="heading">
             Assessment Details
-        </h2>
+            </h2>
 
-        <p class="text-muted">
-            View the details and information of this course assessment.
-        </p>
+            <p class="text-muted">
+                View the details and information of this course assessment.
+            </p>
+        </div>
+
+        {{-- Manage Questions --}}
+        <a href="{{ route('admin.assessments.questions', $assessment->assessment_id) }}"
+            class="btn btn-success">
+            <i class="bi bi-list-check"></i>
+            Manage Questions
+        </a>
 
     </div>
 
@@ -249,6 +257,7 @@
                     Back
 
                 </a>
+
             </div>
 
         </div>

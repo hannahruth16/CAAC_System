@@ -11,6 +11,7 @@ use App\Http\Controllers\User\CoursePaymentController;
 use App\Http\Controllers\Treasurer\TreasurerPaymentController;
 use App\Http\Controllers\Admin\AssessmentController;
 use App\Http\Controllers\TrainingCommittee\TrainingCommitteeController;
+use App\Http\Controllers\Admin\AssessmentQuestionController;
 
 // Show login page
 Route::get('/', [LoginController::class, 'showLoginForm'])
@@ -88,12 +89,6 @@ Route::middleware(['auth'])
 
         Route::put('/courses/edit-course/{id}', [CourseController::class, 'updateCourse'])
             ->name('courses.updateCourse');        
-
-        Route::get('/trainingCommittee/dashboard', [TrainingCommitteeController::class, 'index'])
-            ->name('trainingCommittee.dashboard');  
-
-        Route::get('/trainingCommittee/list-verified-enrollments', [TrainingCommitteeController::class, 'listVerifiedEnrollments'])
-            ->name('trainingCommittee.list-verified-enrollments');  
         
         // Assessment Management Routes
         Route::get('/assessments/assessment', [AssessmentController::class, 'index'])
@@ -122,6 +117,42 @@ Route::middleware(['auth'])
         // Delete Assessment
         Route::delete('/assessments/delete-assessment/{id}', [AssessmentController::class, 'delete'])
             ->name('assessments.delete');
+
+        // Question Management
+        Route::get(
+            '/assessments/{assessment_id}/questions',
+            [AssessmentQuestionController::class, 'index']
+        )->name('assessments.questions');
+
+        // Add Question Form
+        Route::get(
+            '/assessments/{assessment_id}/questions/add',
+            [AssessmentQuestionController::class, 'create']
+        )->name('assessments.questions.add');
+
+        // Store Question
+        Route::post(
+            '/assessments/{assessment_id}/questions/store',
+            [AssessmentQuestionController::class, 'store']
+        )->name('assessments.questions.store');
+
+        // Edit Question
+        Route::get(
+            '/assessments/{assessment_id}/questions/{question_id}/edit',
+            [AssessmentQuestionController::class, 'edit']
+        )->name('assessments.questions.edit');
+
+        // Update Question
+        Route::put(
+            '/assessments/{assessment_id}/questions/{question_id}/update',
+            [AssessmentQuestionController::class, 'update']
+        )->name('assessments.questions.update');
+
+        // Delete Question
+        Route::delete(
+            '/assessments/{assessment_id}/questions/{question_id}/delete',
+            [AssessmentQuestionController::class, 'destroy']
+        )->name('assessments.questions.delete');
 
 });
 
@@ -196,6 +227,36 @@ Route::middleware(['auth'])
         Route::get('/list-of-payment', [TreasurerPaymentController::class, 'paymentManagement'])
         ->name('list-of-payment');
     });
+
+Route::middleware(['auth'])
+    ->prefix('trainingCommittee')
+    ->name('trainingCommittee.')
+    ->group(function () {
+
+        // Training Committee Dashboard
+        Route::get('/dashboard', [TrainingCommitteeController::class, 'index'])
+            ->name('dashboard');
+
+        // Assign Webinar Schedule
+        Route::get('/courses/{userCourse}/assign', [TrainingCommitteeController::class, 'create'])
+            ->name('assign');
+
+        Route::post('/courses/{userCourse}/assign', [TrainingCommitteeController::class, 'store'])
+            ->name('store');
+
+        // Edit Webinar Schedule
+        Route::get('/courses/{userCourse}/edit', [TrainingCommitteeController::class, 'edit'])
+            ->name('edit');
+
+        Route::put('/courses/{userCourse}/update', [TrainingCommitteeController::class, 'update'])
+            ->name('update');
+
+    
+        Route::get('/list-verified-enrollments', [TrainingCommitteeController::class, 'listVerifiedEnrollments'])
+            ->name('list-verified-enrollments');
+
+    });
+
 
     Route::get('/payment/{id}/proof',
     [CoursePaymentController::class, 'viewProof']
