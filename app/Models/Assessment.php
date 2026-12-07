@@ -16,6 +16,7 @@ class Assessment extends Model
         'assessment_title',
         'description',
         'assessment_type',
+        'question_limit',
         'status',
         'passing_score',
         'created_by',

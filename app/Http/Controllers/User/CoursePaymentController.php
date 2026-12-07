@@ -104,7 +104,7 @@ class CoursePaymentController extends Controller
                         'amount' => $course->course_amount,
                         'reference_number' => $request->reference_number,
                         'proof_of_payment' => $newProofPath,
-                        'payment_status' => 'pending',
+                        'payment_status' => 'submitted',
                         'submitted_at' => now(),
                     ]);
 

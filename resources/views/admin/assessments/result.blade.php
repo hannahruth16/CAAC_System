@@ -145,6 +145,169 @@
 
     </div>
 
+
+{{-- QUESTION REVIEW --}}
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-header bg-white py-3">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+            <div>
+                <h5 class="fw-bold mb-1">
+                    <i class="bi bi-card-checklist me-2"></i>
+                    Assessment Question Review
+                </h5>
+
+                <small class="text-muted">
+                    Review your answers and the correct answers for this attempt.
+                </small>
+            </div>
+
+            <span class="badge bg-primary">
+                {{ $attempt->answers->count() }} Questions
+            </span>
+
+        </div>
+
+    </div>
+
+    <div class="card-body p-4">
+
+        @foreach($attempt->selectedQuestions as $index => $selection)
+
+            @php
+                $question = $selection->question;
+
+                $answer = $attempt->answers->firstWhere(
+                    'question_id',
+                    $question->question_id
+                );
+
+                $selectedChoice = $answer?->choice;
+
+                $correctChoice = $question->choices->firstWhere(
+                    'is_correct',
+                    true
+                );
+
+                $isCorrect = (bool) ($answer?->is_correct);
+            @endphp
+
+            <div class="border rounded-3 p-4 mb-4">
+
+                {{-- QUESTION HEADER --}}
+                <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+
+                    <span class="badge bg-secondary">
+                        Question {{ $index + 1 }}
+                    </span>
+
+                    <div class="d-flex align-items-center gap-2">
+
+                        <span class="badge bg-info text-dark">
+                            {{ number_format($question->points, 2) }}
+                            {{ (float) $question->points == 1.0 ? 'Point' : 'Points' }}
+                        </span>
+
+                        @if($isCorrect)
+                            <span class="badge bg-success">
+                                <i class="bi bi-check-circle me-1"></i>
+                                Correct
+                            </span>
+                        @else
+                            <span class="badge bg-danger">
+                                <i class="bi bi-x-circle me-1"></i>
+                                Incorrect
+                            </span>
+                        @endif
+
+                    </div>
+
+                </div>
+
+                {{-- QUESTION --}}
+                <h6 class="fw-bold mb-4">
+                    {{ $question->question_text }}
+                </h6>
+
+                {{-- ANSWER CHOICES --}}
+                <div class="d-flex flex-column gap-2">
+
+                    @foreach($question->choices as $choice)
+
+                        @php
+                            $isSelected = $selectedChoice &&
+                                (int) $selectedChoice->choice_id ===
+                                (int) $choice->choice_id;
+
+                            $isCorrectChoice = (bool) $choice->is_correct;
+                        @endphp
+
+                        <div class="border rounded-3 p-3
+                            {{ $isCorrectChoice ? 'border-success bg-success-subtle' : '' }}
+                            {{ $isSelected && !$isCorrectChoice ? 'border-danger bg-danger-subtle' : '' }}">
+
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+
+                                <span>
+
+                                    {{ chr(64 + $choice->order_number) }}.
+
+                                    {{ $choice->choice_text }}
+
+                                </span>
+
+                                <div class="d-flex gap-2 flex-wrap">
+
+                                    @if($isSelected)
+                                        <span class="badge bg-primary">
+                                            Your Answer
+                                        </span>
+                                    @endif
+
+                                    @if($isCorrectChoice)
+                                        <span class="badge bg-success">
+                                            Correct Answer
+                                        </span>
+                                    @endif
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    @endforeach
+
+                </div>
+
+                {{-- POINTS EARNED --}}
+                <div class="d-flex justify-content-between align-items-center border-top mt-3 pt-3">
+
+                    <small class="text-muted">
+                        Points Earned
+                    </small>
+
+                    <strong class="{{ $isCorrect ? 'text-success' : 'text-danger' }}">
+
+                        {{ number_format($answer?->points_earned ?? 0, 2) }}
+
+                        /
+                        {{ number_format($question->points, 2) }}
+
+                    </strong>
+
+                </div>
+
+            </div>
+
+        @endforeach
+
+    </div>
+
+</div>
+
     {{-- ACTIONS --}}
     <div class="d-flex flex-wrap gap-2">
 

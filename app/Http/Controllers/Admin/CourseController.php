@@ -216,4 +216,36 @@ class CourseController extends Controller
         return view('admin.courses.non-mandatory-course', compact('non_mandatory_courses'));
     }
 
+    //Delete Course
+    public function destroy($course_id)
+    {
+        // Find course using course_id
+        $course = Course::where('course_id', $course_id)->firstOrFail();
+
+        // Prevent deletion if course has existing enrollments
+        $hasEnrollments = UserCourse::where('course_id', $course_id)->exists();
+
+        // Prevent deletion if course has existing assessments
+        $hasAssessments = \App\Models\Assessment::where('course_id', $course_id)->exists();
+
+        if ($hasEnrollments || $hasAssessments) {
+
+            return redirect()
+                ->route('admin.courses.course-management')
+                ->with('error', 'This course cannot be deleted because it already has existing enrollments or assessments.');
+        }
+
+        // Delete course record
+        $course->delete();
+
+        // Delete uploaded course image
+        if ($course->course_image) {
+            Storage::disk('public')->delete($course->course_image);
+        }
+
+        return redirect()
+            ->route('admin.courses.course-management')
+            ->with('success', 'Course successfully deleted!');
+    }
+
 }

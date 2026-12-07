@@ -23,12 +23,12 @@ return new class extends Migration
             $table->string('proof_of_payment');
 
             $table->enum('payment_status', [
-                'pending',
+                'submitted',
                 'verified',
                 'returned',
                 'rejected',
                 'resubmitted',
-            ])->default('pending');
+            ])->default('submitted');
 
             $table->timestamp('submitted_at')->nullable();
 

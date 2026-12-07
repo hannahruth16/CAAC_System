@@ -90,6 +90,10 @@ Route::middleware(['auth'])
 
         Route::put('/courses/edit-course/{id}', [CourseController::class, 'updateCourse'])
             ->name('courses.updateCourse');        
+
+        //Delete Course
+        Route::delete('/courses/{course_id}/delete', [CourseController::class, 'destroy'])
+            ->name('courses.deleteCourse');
         
         // Assessment Management Routes
         Route::get('/assessments/assessment', [AssessmentController::class, 'index'])
@@ -120,40 +124,31 @@ Route::middleware(['auth'])
             ->name('assessments.delete');
 
         // Question Management
-        Route::get(
-            '/assessments/{assessment_id}/questions',
-            [AssessmentQuestionController::class, 'index']
-        )->name('assessments.questions');
+        Route::get('/assessments/{assessment_id}/questions', [AssessmentQuestionController::class, 'index'])
+            ->name('assessments.questions');
 
         // Add Question Form
-        Route::get(
-            '/assessments/{assessment_id}/questions/add',
-            [AssessmentQuestionController::class, 'create']
-        )->name('assessments.questions.add');
+        Route::get('/assessments/{assessment_id}/questions/add', [AssessmentQuestionController::class, 'create'])
+            ->name('assessments.questions.add');
 
         // Store Question
-        Route::post(
-            '/assessments/{assessment_id}/questions/store',
-            [AssessmentQuestionController::class, 'store']
-        )->name('assessments.questions.store');
+        Route::post('/assessments/{assessment_id}/questions/store', [AssessmentQuestionController::class, 'store'])
+            ->name('assessments.questions.store');
 
         // Edit Question
-        Route::get(
-            '/assessments/{assessment_id}/questions/{question_id}/edit',
-            [AssessmentQuestionController::class, 'edit']
-        )->name('assessments.questions.edit');
+        Route::get('/assessments/{assessment_id}/questions/{question_id}/edit', [AssessmentQuestionController::class, 'edit'])
+            ->name('assessments.questions.edit');
 
         // Update Question
-        Route::put(
-            '/assessments/{assessment_id}/questions/{question_id}/update',
-            [AssessmentQuestionController::class, 'update']
-        )->name('assessments.questions.update');
+        Route::put('/assessments/{assessment_id}/questions/{question_id}/update', [AssessmentQuestionController::class, 'update'])
+            ->name('assessments.questions.update');
 
         // Delete Question
-        Route::delete(
-            '/assessments/{assessment_id}/questions/{question_id}/delete',
-            [AssessmentQuestionController::class, 'destroy']
-        )->name('assessments.questions.delete');
+        Route::delete('/assessments/{assessment_id}/questions/{question_id}/delete', [AssessmentQuestionController::class, 'destroy'])
+            ->name('assessments.questions.delete');
+
+        Route::put('/assessments/{assessment_id}/question-limit', [AssessmentQuestionController::class, 'updateQuestionLimit'])
+            ->name('assessments.questions.update-limit');
 
 });
 
@@ -180,32 +175,22 @@ Route::middleware(['auth'])
 
         // Assessment Taking Module
         Route::get('/courses/{courseId}/assessments', [AssessmentTakingController::class, 'index'])
-        ->name('assessments.index');
+            ->name('assessments.index');
 
-        Route::post(
-            '/assessments/{assessmentId}/start',
-            [AssessmentTakingController::class, 'start']
-        )->name('assessments.start');
+        Route::post('/assessments/{assessmentId}/start', [AssessmentTakingController::class, 'start'])
+            ->name('assessments.start');
 
-        Route::get(
-            '/assessments/attempt/{attemptId}',
-            [AssessmentTakingController::class, 'take']
-        )->name('assessments.take');
+        Route::get('/assessments/attempt/{attemptId}', [AssessmentTakingController::class, 'take'])
+            ->name('assessments.take');
 
-        Route::post(
-            '/assessments/attempt/{attemptId}/submit',
-            [AssessmentTakingController::class, 'submit']
-        )->name('assessments.submit');
+        Route::post('/assessments/attempt/{attemptId}/submit', [AssessmentTakingController::class, 'submit'])
+            ->name('assessments.submit');
 
-        Route::get(
-            '/assessments/attempt/{attemptId}/result',
-            [AssessmentTakingController::class, 'result']
-        )->name('assessments.result');
+        Route::get('/assessments/attempt/{attemptId}/result', [AssessmentTakingController::class, 'result'])
+            ->name('assessments.result');
 
-        Route::get(
-            '/courses/{courseId}/assessment-history',
-            [AssessmentTakingController::class, 'history']
-        )->name('assessments.history');
+        Route::get('/courses/{courseId}/assessment-history', [AssessmentTakingController::class, 'history'])
+            ->name('assessments.history');
 
     }); 
 

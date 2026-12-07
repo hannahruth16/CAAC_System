@@ -12,7 +12,7 @@ class Payment extends Model
         'user_course_id',
         'amount',
         'reference_number',
-        'proof_of_payment',
+        'proof_of_payment', 
         'payment_status',
         'submitted_at',
     ];

@@ -96,7 +96,6 @@
 
     </div>
 
-
     {{-- ASSESSMENT QUESTIONS --}}
     <form method="POST"
           action="{{ route('user.assessments.submit', $attempt->attempt_id) }}"
@@ -179,9 +178,10 @@
                         </small>
                     </div>
 
-                    <button type="submit"
+                    <button type="button"
                             class="btn btn-success btn-lg"
-                            onclick="return confirm('Are you sure you want to submit your assessment? You cannot change your answers after submission.')">
+                            data-bs-toggle="modal"
+                            data-bs-target="#submitAssessmentModal">
 
                         <i class="bi bi-send-check me-2"></i>
                         Submit Assessment
@@ -196,6 +196,117 @@
 
     </form>
 
+    {{-- SUBMISSION CONFIRMATION MODAL --}}
+    <div class="modal fade"
+        id="submitAssessmentModal"
+        tabindex="-1"
+        aria-labelledby="submitAssessmentLabel"
+        aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content border-0 shadow">
+
+                {{-- Modal Header --}}
+                <div class="modal-header border-0 pb-0">
+
+                    <h5 class="modal-title fw-bold text-success"
+                        id="submitAssessmentLabel">
+
+                        <i class="bi bi-exclamation-circle-fill me-2"></i>
+                        Submit Assessment
+
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+                {{-- Modal Body --}}
+                <div class="modal-body text-center py-4">
+
+                    <div class="mb-3">
+                        <i class="bi bi-send-check text-success"
+                        style="font-size: 3.5rem;">
+                        </i>
+                    </div>
+
+                    <h5 class="fw-bold mb-2">
+                        Are you sure you want to submit?
+                    </h5>
+
+                    <p class="text-muted mb-3">
+                        You are about to submit your assessment:
+                    </p>
+
+                    <p class="fw-bold mb-3" style="color: #00441b;">
+                        {{ $attempt->assessment->assessment_title }}
+                    </p>
+
+                    <div class="alert alert-warning border-0 text-start mb-0">
+
+                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+                        <strong>Important:</strong>
+
+                        <p class="small mb-0 mt-1">
+                            Once submitted, you cannot change or modify your answers.
+                            Your assessment will be automatically evaluated.
+                        </p>
+
+                    </div>
+
+                </div>
+
+                {{-- Modal Footer --}}
+                <div class="modal-footer border-0 justify-content-center pt-0">
+
+                    <button type="button"
+                            class="btn btn-outline-secondary px-4"
+                            data-bs-dismiss="modal">
+
+                        Review Answers
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-success px-4"
+                            id="confirmSubmitAssessment">
+
+                        <i class="bi bi-send-check me-1"></i>
+                        Yes, Submit
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>
+
+<script>
+    document.getElementById('confirmSubmitAssessment').addEventListener('click', function () {
+
+        const submitButton = this;
+
+        submitButton.disabled = true;
+
+        submitButton.innerHTML = `
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Submitting...
+        `;
+
+        document.getElementById('assessmentForm').submit();
+
+    });
+</script>
 
 @endsection

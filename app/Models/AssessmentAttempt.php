@@ -81,4 +81,9 @@ class AssessmentAttempt extends Model
     {
         return $this->result === 'Passed';
     }
+
+    public function selectedQuestions()
+    {
+        return $this->hasMany(AssessmentAttemptQuestion::class, 'attempt_id', 'attempt_id')->orderBy('order_number');
+    }
 }

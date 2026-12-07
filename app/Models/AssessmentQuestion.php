@@ -33,4 +33,9 @@ class AssessmentQuestion extends Model
             'question_id'
         )->orderBy('order_number');
     }
+
+    public function attemptSelections()
+    {
+        return $this->hasMany(AssessmentAttemptQuestion::class, 'question_id', 'question_id');
+    }
 }

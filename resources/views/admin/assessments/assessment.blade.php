@@ -192,26 +192,114 @@
                                         </a>
 
                                         {{-- Delete --}}
-                                        <form action="{{ route('admin.assessments.delete', $assessment->assessment_id) }}"
-                                              method="POST"
-                                              onsubmit="return confirm('Are you sure you want to delete this assessment?');">
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-danger"
+                                                title="Delete Assessment"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteAssessmentModal{{ $assessment->assessment_id }}">
 
-                                            @csrf
-                                            @method('DELETE')
+                                            <i class="bi bi-trash"></i>
 
-                                            <button type="submit"
-                                                    class="btn btn-sm btn-outline-danger"
-                                                    title="Delete Assessment">
-
-                                                <i class="bi bi-trash"></i>
-
-                                            </button>
-
-                                        </form>
+                                        </button>
 
                                     </div>
 
                                 </td>
+
+                                {{-- Delete Confirmation Modal --}}
+                                <div class="modal fade"
+                                    id="deleteAssessmentModal{{ $assessment->assessment_id }}"
+                                    tabindex="-1"
+                                    aria-labelledby="deleteAssessmentLabel{{ $assessment->assessment_id }}"
+                                    aria-hidden="true">
+
+                                    <div class="modal-dialog modal-dialog-centered">
+
+                                        <div class="modal-content border-0 shadow">
+
+                                            {{-- Modal Header --}}
+                                            <div class="modal-header border-0 pb-0">
+
+                                                <h5 class="modal-title fw-bold text-danger"
+                                                    id="deleteAssessmentLabel{{ $assessment->assessment_id }}">
+
+                                                    <i class="bi bi-exclamation-triangle-fill me-2"></i>
+                                                    Delete Assessment
+
+                                                </h5>
+
+                                                <button type="button"
+                                                        class="btn-close"
+                                                        data-bs-dismiss="modal">
+                                                </button>
+
+                                            </div>
+
+                                            {{-- Modal Body --}}
+                                            <div class="modal-body text-center py-4">
+
+                                                <div class="mb-3">
+                                                    <i class="bi bi-trash3 text-danger"
+                                                    style="font-size: 3rem;">
+                                                    </i>
+                                                </div>
+
+                                                <h6 class="fw-bold mb-2">
+                                                    Are you sure you want to delete this assessment?
+                                                </h6>
+
+                                                <p class="text-muted mb-2">
+                                                    You are about to delete:
+                                                </p>
+
+                                                <p class="fw-bold mb-1" style="color: #00441b;">
+                                                    {{ $assessment->assessment_title }}
+                                                </p>
+
+                                                <small class="text-muted">
+                                                    Assessment Code: {{ $assessment->assessment_code }}
+                                                </small>
+
+                                                <p class="text-muted small mt-3 mb-0">
+                                                    This action cannot be undone.
+                                                </p>
+
+                                            </div>
+
+                                            {{-- Modal Footer --}}
+                                            <div class="modal-footer border-0 justify-content-center pt-0">
+
+                                                <button type="button"
+                                                        class="btn btn-outline-secondary px-4"
+                                                        data-bs-dismiss="modal">
+
+                                                    Cancel
+
+                                                </button>
+
+                                                <form action="{{ route('admin.assessments.delete', $assessment->assessment_id) }}"
+                                                    method="POST">
+
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button type="submit"
+                                                            class="btn btn-danger px-4">
+
+                                                        <i class="bi bi-trash me-1"></i>
+                                                        Yes, Delete
+
+                                                    </button>
+
+                                                </form>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
 
                             </tr>
 
@@ -229,7 +317,7 @@
 
                                 </td>
 
-                            </tr>
+                           </tr>
 
                         @endforelse
 

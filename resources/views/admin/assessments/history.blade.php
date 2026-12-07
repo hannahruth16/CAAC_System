@@ -118,7 +118,7 @@
                             <th>Score</th>
                             <th>Points</th>
                             <th>Result</th>
-                            <th class="text-center">Action</th>
+                            <!-- <th class="text-center">Action</th> -->
                         </tr>
                     </thead>
 
@@ -171,7 +171,7 @@
                                     @endif
                                 </td>
 
-                                <td class="text-center">
+                                <!-- <td class="text-center">
 
                                     <a href="{{ route('user.assessments.result', $attempt->attempt_id) }}"
                                        class="btn btn-sm btn-outline-success">
@@ -181,7 +181,7 @@
 
                                     </a>
 
-                                </td>
+                                </td> -->
 
                             </tr>
 

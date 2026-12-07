@@ -59,6 +59,96 @@
         </div>
     </div>
 
+
+{{-- QUESTION LIMIT CONFIGURATION --}}
+<div class="card border-0 shadow-sm mb-4">
+
+    <div class="card-body p-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+            <div>
+                <h5 class="fw-bold mb-1">
+                    <i class="bi bi-shuffle me-2"></i>
+                    Randomized Question Settings
+                </h5>
+
+                <p class="text-muted mb-0">
+                    Set how many questions will appear for each assessment attempt.
+                </p>
+            </div>
+
+            <span class="badge bg-info text-dark">
+                {{ $questions->count() }} Available Questions
+            </span>
+
+        </div>
+
+        <form method="POST"
+              action="{{ route('admin.assessments.questions.update-limit', $assessment->assessment_id) }}">
+
+            @csrf
+            @method('PUT')
+
+            <div class="row align-items-end g-3">
+
+                <div class="col-md-5">
+
+                    <label class="form-label fw-semibold">
+                        Number of Questions per Attempt
+                    </label>
+
+                    <input
+                        type="number"
+                        name="question_limit"
+                        class="form-control @error('question_limit') is-invalid @enderror"
+                        value="{{ old('question_limit', $assessment->question_limit) }}"
+                        min="1"
+                        max="{{ $questions->count() }}"
+                        required
+                    >
+
+                    @error('question_limit')
+                        <div class="invalid-feedback">
+                            {{ $message }}
+                        </div>
+                    @enderror
+
+                </div>
+
+                <div class="col-md-auto">
+
+                    <button type="submit" class="btn btn-success">
+
+                        <i class="bi bi-save me-1"></i>
+                        Save Settings
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="alert alert-light border mt-3 mb-0">
+
+                <small class="text-muted">
+                    <i class="bi bi-info-circle me-1"></i>
+
+                    The system will randomly select
+                    <strong>
+                        {{ $assessment->question_limit ?? 'not yet configured' }}
+                    </strong>
+                    questions from the available question bank whenever a new attempt begins.
+                </small>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
     {{-- Questions --}}
     @forelse($questions as $index => $question)
 

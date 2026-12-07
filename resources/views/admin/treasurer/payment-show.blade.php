@@ -36,7 +36,6 @@
         </div>
     </div>
 
-
     {{-- ALERT MESSAGES --}}
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show">
@@ -63,7 +62,6 @@
                     data-bs-dismiss="alert"></button>
         </div>
     @endif
-
 
     {{-- PAYMENT STATUS --}}
     <div class="card border-0 shadow-sm mb-4">
@@ -362,7 +360,7 @@
 
 
             {{-- TREASURER VALIDATION --}}
-            @if($status === 'pending' || $status === 'resubmitted')
+            @if($status === 'submitted' || $status === 'resubmitted')
 
                 <div class="card border-0 shadow-sm mb-4">
 

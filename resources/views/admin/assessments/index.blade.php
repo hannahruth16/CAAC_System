@@ -6,8 +6,8 @@
 
 <div class="container-fluid py-4">
 
+    {{-- BACK BUTTON --}}
     <div class="mb-3">
-
         <a href="{{ route('user.courses.mandatory-course') }}"
            class="btn btn-outline-secondary btn-sm">
 
@@ -15,12 +15,10 @@
             Back to Mandatory Courses
 
         </a>
-
     </div>
 
     {{-- PAGE HEADER --}}
     <div class="card border-0 shadow-sm heading-card mb-4">
-
         <div class="card-body p-4">
 
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
@@ -43,7 +41,6 @@
 
     {{-- COURSE INFORMATION --}}
     <div class="card border-0 shadow-sm mb-4">
-
         <div class="card-body p-4">
 
             <div class="d-flex align-items-center gap-3">
@@ -69,7 +66,6 @@
             </div>
 
         </div>
-
     </div>
 
     {{-- ASSESSMENT LIST --}}
@@ -88,33 +84,63 @@
 
                 @php
                     $latestAttempt = $assessment->latestAttempt;
+
+                    $availableQuestions = $assessment->questions->count();
+
+                    $questionLimit = (int) $assessment->question_limit;
+
+                    $isConfigured = $questionLimit > 0
+                        && $questionLimit <= $availableQuestions;
+
+                    $isPassed = $latestAttempt
+                        && $latestAttempt->status === 'Submitted'
+                        && $latestAttempt->result === 'Passed';
+
+                    $isFailed = $latestAttempt
+                        && $latestAttempt->status === 'Submitted'
+                        && $latestAttempt->result === 'Failed';
+
+                    $isInProgress = $latestAttempt
+                        && $latestAttempt->status === 'In Progress';
+
+                    $isSubmitted = $latestAttempt
+                        && $latestAttempt->status === 'Submitted';
                 @endphp
 
                 <div class="border rounded-3 p-4 mb-3">
 
+                    {{-- ASSESSMENT DETAILS --}}
                     <div class="d-flex justify-content-between align-items-start flex-wrap">
 
                         <div class="flex-grow-1">
 
                             <div class="d-flex justify-content-between align-items-start flex-wrap">
+
                                 <h5 class="fw-bold mb-2">
                                     {{ $assessment->assessment_title }}
                                 </h5>
-                         
+
                                 <span class="badge bg-success mb-3">
                                     Published
                                 </span>
+
                             </div>
 
                             <p class="text-muted mb-3">
                                 {{ $assessment->description ?: 'No assessment description provided.' }}
                             </p>
 
+                            {{-- ASSESSMENT INFORMATION --}}
                             <div class="d-flex flex-wrap gap-3">
 
                                 <span class="text-muted small">
                                     <i class="bi bi-question-circle me-1"></i>
-                                    {{ $assessment->questions->count() }} Questions
+                                    {{ $questionLimit }} Questions per Attempt
+                                </span>
+
+                                <span class="text-muted small">
+                                    <i class="bi bi-collection me-1"></i>
+                                    {{ $availableQuestions }} Available Questions
                                 </span>
 
                                 <span class="text-muted small">
@@ -130,10 +156,11 @@
 
                             </div>
 
-                            {{-- LATEST ASSESSMENT RESULT --}}
-                            @if($latestAttempt && $latestAttempt->result === 'Passed')
+                            {{-- PASSED --}}
+                            @if($isPassed)
 
                                 <div class="alert alert-success mt-3 mb-0 py-2">
+
                                     <i class="bi bi-check-circle-fill me-1"></i>
                                     <strong>Assessment Passed!</strong>
 
@@ -141,85 +168,169 @@
                                         Score:
                                         {{ number_format($latestAttempt->score_percentage, 2) }}%
                                     </div>
+
                                 </div>
 
-                            @elseif($latestAttempt && $latestAttempt->result === 'Failed')
+                            {{-- FAILED --}}
+                            @elseif($isFailed)
 
                                 <div class="alert alert-danger mt-3 mb-0 py-2">
+
                                     <i class="bi bi-x-circle-fill me-1"></i>
                                     <strong>Assessment Failed</strong>
 
                                     <div class="small">
-                                        Score: {{ number_format($latestAttempt->score_percentage, 2) }}%
+                                        Score:
+                                        {{ number_format($latestAttempt->score_percentage, 2) }}%
                                     </div>
+
                                 </div>
 
-                            @elseif($latestAttempt)
+                            {{-- IN PROGRESS --}}
+                            @elseif($isInProgress)
 
                                 <div class="alert alert-info mt-3 mb-0 py-2">
+
                                     <i class="bi bi-info-circle-fill me-1"></i>
-                                    <strong>Assessment Result Pending</strong>
+                                    <strong>Assessment In Progress</strong>
+
+                                    <div class="small">
+                                        You may continue answering your assessment.
+                                    </div>
+
+                                </div>
+
+                            {{-- SUBMITTED --}}
+                            @elseif($isSubmitted)
+
+                                <div class="alert alert-secondary mt-3 mb-0 py-2">
+
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    <strong>Assessment Submitted</strong>
+
+                                    <div class="small">
+                                        Your assessment has already been submitted.
+                                    </div>
+
+                                </div>
+
+                            @endif
+
+                            {{-- QUESTION CONFIGURATION WARNING --}}
+                            @if(!$isConfigured)
+
+                                <div class="alert alert-warning mt-3 mb-0 py-2">
+
+                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+
+                                    <strong>Assessment Not Yet Configured</strong>
+
+                                    <div class="small">
+                                        The assessment question limit must be configured
+                                        and must not exceed the available questions.
+                                        Please contact the administrator.
+                                    </div>
+
                                 </div>
 
                             @endif
 
                         </div>
-        
+
                     </div>
-                    <br>
-                    <div class="d-flex justify-content-between align-items-start flex-wrap">
-                        {{-- ASSESSMENT ACTION --}}
+
+                    <hr class="my-3">
+
+                    {{-- ASSESSMENT ACTIONS --}}
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
                         <div>
-                            @if($latestAttempt && $latestAttempt->result === 'Passed')
+
+                            {{-- PASSED --}}
+                            @if($isPassed)
 
                                 <a href="{{ route('user.assessments.history', $userCourse->course_id) }}"
-                                    class="btn btn-outline-success">
+                                   class="btn btn-outline-success">
+
                                     <i class="bi bi-clock-history me-1"></i>
                                     Assessment History
+
                                 </a>
 
                                 <a href="{{ route('user.assessments.result', $latestAttempt->attempt_id) }}"
-                                    class="btn btn-success">
+                                   class="btn btn-success">
+
                                     <i class="bi bi-eye me-1"></i>
                                     Assessment Details
+
                                 </a>
 
-                            @elseif($latestAttempt && $latestAttempt->result === 'Failed')
+                            {{-- FAILED: RETAKE --}}
+                            @elseif($isFailed)
 
-                                <form method="POST"
-                                    action="{{ route('user.assessments.start', $assessment->assessment_id) }}">
+                                @if($isConfigured)
 
-                                    @csrf
+                                    <form method="POST"
+                                          action="{{ route('user.assessments.start', $assessment->assessment_id) }}">
 
-                                    <button type="submit" class="btn btn-warning">
-                                        <i class="bi bi-arrow-repeat me-1"></i>
-                                        Retake Assessment
-                                    </button>
+                                        @csrf
 
-                                </form>
+                                        <button type="submit" class="btn btn-warning">
 
-                            @elseif($latestAttempt)
+                                            <i class="bi bi-arrow-repeat me-1"></i>
+                                            Retake Assessment
 
-                                <button class="btn btn-outline-secondary" disabled>
-                                    <i class="bi bi-clock me-1"></i>
-                                    Awaiting Result
-                                </button>
+                                        </button>
 
+                                    </form>
+
+                                @endif
+
+                            {{-- IN PROGRESS: CONTINUE --}}
+                            @elseif($isInProgress)
+
+                                <a href="{{ route('user.assessments.take', $latestAttempt->attempt_id) }}"
+                                   class="btn btn-primary">
+
+                                    <i class="bi bi-play-circle me-1"></i>
+                                    Continue Assessment
+
+                                </a>
+
+                            {{-- SUBMITTED: VIEW RESULT --}}
+                            @elseif($isSubmitted)
+
+                                <a href="{{ route('user.assessments.result', $latestAttempt->attempt_id) }}"
+                                   class="btn btn-outline-success">
+
+                                    <i class="bi bi-eye me-1"></i>
+                                    Assessment Details
+
+                                </a>
+
+                            {{-- NO PREVIOUS ATTEMPT: START --}}
                             @else
 
-                                <form method="POST"
-                                    action="{{ route('user.assessments.start', $assessment->assessment_id) }}">
+                                @if($isConfigured)
 
-                                    @csrf
+                                    <form method="POST"
+                                          action="{{ route('user.assessments.start', $assessment->assessment_id) }}">
 
-                                    <button type="submit" class="btn btn-success">
-                                        <i class="bi bi-play-circle me-1"></i>
-                                        Start Assessment
-                                    </button>
+                                        @csrf
 
-                                </form>
+                                        <button type="submit" class="btn btn-success">
+
+                                            <i class="bi bi-play-circle me-1"></i>
+                                            Start Assessment
+
+                                        </button>
+
+                                    </form>
+
+                                @endif
 
                             @endif
+
                         </div>
 
                     </div>

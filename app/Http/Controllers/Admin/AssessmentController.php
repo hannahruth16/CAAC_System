@@ -8,6 +8,7 @@ use App\Models\Course;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use App\Models\AssessmentAttempt;
 
 class AssessmentController extends Controller
 {
@@ -191,14 +192,23 @@ class AssessmentController extends Controller
     /**
      * Delete assessment.
      */
-    public function delete($id)
-    {
-        $assessment = Assessment::findOrFail($id);
+public function delete($id)
+{
+    $assessment = Assessment::findOrFail($id);
 
-        $assessment->delete();
+    // Prevent deletion if there are existing assessment attempts
+    if (AssessmentAttempt::where('assessment_id', $id)->exists()) {
 
         return redirect()
             ->route('admin.assessments.assessment')
-            ->with('success', 'Assessment successfully deleted!');
+            ->with('error', 'This assessment cannot be deleted because members already have assessment attempts.');
     }
+
+    // Delete assessment
+    $assessment->delete();
+
+    return redirect()
+        ->route('admin.assessments.assessment')
+        ->with('success', 'Assessment successfully deleted!');
+}
 }

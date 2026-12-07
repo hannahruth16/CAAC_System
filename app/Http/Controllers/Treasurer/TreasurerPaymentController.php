@@ -32,11 +32,11 @@ class TreasurerPaymentController extends Controller
             'userCourse.user.registration',
             'userCourse.course'
         ])
-        ->whereIn('payment_status', ['pending', 'resubmitted'])
+        ->whereIn('payment_status', ['submitted', 'resubmitted'])
         ->latest('submitted_at')
         ->paginate(10);
 
-        $totalPending = Payment::where('payment_status', 'pending')->count();
+        $totalPending = Payment::where('payment_status', 'submitted')->count();
 
         $totalResubmitted = Payment::where('payment_status', 'resubmitted')->count();
 
@@ -145,7 +145,7 @@ class TreasurerPaymentController extends Controller
         DB::transaction(function () use ($id) {
 
             $payment = Payment::whereIn('payment_status', [
-                'pending',
+                'submitted',
                 'resubmitted'
             ])
             ->lockForUpdate()
@@ -188,7 +188,7 @@ class TreasurerPaymentController extends Controller
         DB::transaction(function () use ($request, $id) {
 
             $payment = Payment::whereIn('payment_status', [
-                'pending',
+                'submitted',
                 'resubmitted'
             ])
             ->lockForUpdate()
@@ -224,7 +224,7 @@ class TreasurerPaymentController extends Controller
         DB::transaction(function () use ($request, $id) {
 
             $payment = Payment::whereIn('payment_status', [
-                'pending',
+                'submitted',
                 'resubmitted'
             ])
             ->lockForUpdate()

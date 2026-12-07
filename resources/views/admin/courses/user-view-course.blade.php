@@ -166,7 +166,6 @@
 
                 </div>
 
-
                 <div class="col-md-6">
 
                     <small class="text-muted d-block mb-1">
@@ -250,7 +249,6 @@
                     </ul>
                 </div>
             @endif
-
             
             {{-- PAYMENT STATUS --}}
             @if($payment)
@@ -304,8 +302,6 @@
                 @endif
 
             @endif
-
-
 
             {{-- PREVIOUS PAYMENT SUBMISSION DETAILS --}}
             @if($payment)
@@ -498,7 +494,13 @@
             @php
                 $schedule = $userCourse?->latestSchedule;
                 $paymentVerified = $userCourse?->latestPayment?->payment_status === 'verified';
+
+                $isScheduledToday = $schedule->webinar_date &&
+                \Carbon\Carbon::parse($schedule->webinar_date, 'Asia/Manila')->toDateString()
+                === now('Asia/Manila')->toDateString();
+
             @endphp
+
 
             @if(!$paymentVerified && $course->course_amount > 0)
 
@@ -587,23 +589,25 @@
 
                 <div class="d-flex flex-wrap gap-2">
 
-                    @if($latestAttempt?->result !== 'Passed')
+                    @if($isScheduledToday)
 
-                        @if($schedule->webinar_link)
+                        @if($latestAttempt?->result !== 'Passed')
 
-                            <a href="{{ $schedule->webinar_link }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="btn btn-primary">
+                            @if($schedule->webinar_link)
 
-                                <i class="bi bi-camera-video me-1"></i>
-                                Join Webinar
+                                <a href="{{ $schedule->webinar_link }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="btn btn-primary">
 
-                            </a>
+                                    <i class="bi bi-camera-video me-1"></i>
+                                    Join Webinar
+
+                                </a>
+
+                            @endif
 
                         @endif
-
-                    @endif
 
                         @if($schedule->assessment_enabled)
 
@@ -693,6 +697,15 @@
                             </button>
 
                         @endif
+
+                    @else
+
+                        <button class="btn btn-secondary" disabled>
+                            <i class="bi bi-lock me-1"></i>
+                            Webinar Not Yet Available
+                        </button>
+
+                    @endif
 
                 </div>
 
