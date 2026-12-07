@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Models\UserCourse;
+use App\Models\AssessmentAttempt;
+use Illuminate\Support\Facades\Auth;
 
 
 class CourseController extends Controller
@@ -114,24 +116,64 @@ class CourseController extends Controller
             ->with('success', 'Course updated successfully!');
     }
 
-    //User views
+    // User views
     public function showMandatoryCourse()
     {
+        $userId = auth()->user()->user_id;
+
         $mandatory_courses = Course::where('is_mandatory', true)
             ->where('course_status', 'Publish')
             ->with([
-                'userCourses' => function ($query) {
-                    $query->where(
-                        'user_id',
-                        auth()->user()->user_id
-                    )->with('latestPayment');
+                'userCourses' => function ($query) use ($userId) {
+                    $query->where('user_id', $userId)
+                        ->with([
+                            'latestPayment',
+                            'latestSchedule'
+                        ]);
                 }
             ])
             ->latest()
             ->get();
 
+        // GET LATEST ASSESSMENT ATTEMPT PER COURSE
+        $mandatory_courses->each(function ($course) use ($userId) {
+
+            $course->latestAttempt = AssessmentAttempt::where('user_id', $userId)
+                ->whereHas('assessment', function ($query) use ($course) {
+                    $query->where('course_id', $course->course_id);
+                })
+                ->orderByDesc('submitted_at')
+                ->first();
+
+        });
+
+        // TOTAL MANDATORY COURSES
+        $totalCourses = $mandatory_courses->count();
+
+        // COURSES FOR PAYMENT
+        $forPayment = $mandatory_courses->filter(function ($course) {
+            if ($course->course_amount <= 0) {
+                return false;
+            }
+
+            $userCourse = $course->userCourses->first();
+            $payment = $userCourse?->latestPayment;
+
+            return !$payment || $payment->payment_status !== 'verified';
+        })->count();
+
+        // COURSES WITH WEBINAR SCHEDULE
+        $scheduledCourses = $mandatory_courses->filter(function ($course) {
+            $userCourse = $course->userCourses->first();
+
+            return $userCourse?->latestSchedule !== null;
+        })->count();
+
         return view('admin.courses.mandatory-course', compact(
-            'mandatory_courses'
+            'mandatory_courses',
+            'totalCourses',
+            'forPayment',
+            'scheduledCourses'
         ));
     }
 
@@ -151,9 +193,20 @@ class CourseController extends Controller
         ->where('course_id', $course->course_id)
         ->first();
 
+        // GET LATEST ASSESSMENT ATTEMPT
+        $latestAttempt = AssessmentAttempt::with('assessment')
+            ->where('user_id', auth()->user()->user_id)
+            ->whereHas('assessment', function ($query) use ($course) {
+                $query->where('course_id', $course->course_id);
+            })
+            ->where('status', 'Submitted')
+            ->orderByDesc('attempt_id')
+            ->first();
+
         return view('admin.courses.user-view-course', compact(
             'course',
-            'userCourse'
+            'userCourse',
+            'latestAttempt'
         ));
     }
 

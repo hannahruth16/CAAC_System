@@ -91,4 +91,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(TrainingSchedule::class, 'scheduled_by', 'user_id');
     }
+
+    public function assessmentAttempts(): HasMany
+    {
+        return $this->hasMany(AssessmentAttempt::class, 'user_id', 'user_id');
+    }
 }

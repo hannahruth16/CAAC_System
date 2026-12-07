@@ -20,7 +20,6 @@
 
     </div>
 
-
     {{-- COURSE BANNER --}}
     <div class="card border-0 shadow-sm overflow-hidden mb-4">
 
@@ -44,7 +43,6 @@
 
         @endif
 
-
         <div class="card-body p-4">
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
@@ -59,16 +57,13 @@
 
             </div>
 
-
             <h2 class="fw-bold mb-2">
                 {{ $course->course_name }}
             </h2>
 
-
             <p class="text-muted mb-3">
                 {{ $course->course_description }}
             </p>
-
 
             <div class="d-flex flex-wrap gap-3">
 
@@ -94,7 +89,6 @@
 
     </div>
 
-
     {{-- COURSE INTRODUCTION --}}
     <div class="card border-0 shadow-sm mb-4">
 
@@ -106,7 +100,6 @@
             </h5>
 
         </div>
-
 
         <div class="card-body p-4">
 
@@ -186,7 +179,6 @@
 
                 </div>
 
-
                 <div class="col-md-6">
 
                     <small class="text-muted d-block mb-1">
@@ -209,7 +201,6 @@
 
     </div>
 
-    
     {{-- COURSE PAYMENT --}}
     @if($course->course_amount > 0)
 
@@ -596,34 +587,112 @@
 
                 <div class="d-flex flex-wrap gap-2">
 
-                    <a href="{{ $schedule->webinar_link }}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn btn-primary">
+                    @if($latestAttempt?->result !== 'Passed')
 
-                        <i class="bi bi-camera-video me-1"></i>
-                        Join Webinar
+                        @if($schedule->webinar_link)
 
-                    </a>
+                            <a href="{{ $schedule->webinar_link }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="btn btn-primary">
 
-                    @if($schedule->assessment_enabled)
+                                <i class="bi bi-camera-video me-1"></i>
+                                Join Webinar
 
-                        <a href="#"
-                        class="btn btn-success">
+                            </a>
 
-                            <i class="bi bi-clipboard-check me-1"></i>
-                            Take Course Assessment
-
-                        </a>
-
-                    @else
-
-                        <button class="btn btn-outline-secondary" disabled>
-                            <i class="bi bi-lock me-1"></i>
-                            Assessment Not Yet Available
-                        </button>
+                        @endif
 
                     @endif
+
+                        @if($schedule->assessment_enabled)
+
+                            @if(!$latestAttempt)
+
+                                {{-- NO ATTEMPT YET --}}
+                                <a href="{{ route('user.assessments.index', $course->course_id) }}"
+                                class="btn btn-success">
+                                    <i class="bi bi-clipboard-check me-1"></i>
+                                    Take Course Assessment
+                                </a>
+
+                            @elseif($latestAttempt->result === 'Failed')
+
+                                {{-- FAILED --}}
+                                <div class="alert alert-danger mt-3 w-100">
+
+                                    <strong>
+                                        <i class="bi bi-x-circle-fill me-1"></i>
+                                        Assessment Failed
+                                    </strong>
+
+                                    <p class="mb-0 mt-1">
+                                        Unfortunately, you did not pass the assessment.
+                                        You may retake the assessment.
+                                    </p>
+
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a href="{{ route('user.assessments.index', $course->course_id) }}"
+                                        class="btn btn-danger btn-sm">
+                                        <i class="bi bi-arrow-repeat me-1"></i>
+                                        Retake Assessment
+                                    </a>
+                                </div>
+
+                            @elseif($latestAttempt->result === 'Passed')
+
+                                {{-- PASSED --}}
+                                <div class="alert alert-success mt-3 w-100">
+
+                                    <strong>
+                                        <i class="bi bi-check-circle-fill me-1"></i>
+                                        Assessment Passed!
+                                    </strong>
+
+                                    <p class="mb-0 mt-1">
+                                        Congratulations! You have successfully passed
+                                        the course assessment.
+                                    </p>
+
+                                </div>
+
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <a href="{{ route('user.assessments.history', $course->course_id) }}"
+                                    class="btn btn-outline-primary">
+
+                                        <i class="bi bi-clock-history me-1"></i>
+                                        Assessment History
+
+                                    </a>
+
+                                    <a href="{{ route('user.assessments.result', [
+                                            $course->course_id,
+                                            $latestAttempt->attempt_id
+                                        ]) }}"
+                                    class="btn btn-success">
+
+                                        <i class="bi bi-file-earmark-text me-1"></i>
+                                        Assessment Details
+
+                                    </a>
+
+                                </div>
+
+                            @endif
+
+                        @else
+
+                            <button class="btn btn-outline-secondary" disabled>
+
+                                <i class="bi bi-lock me-1"></i>
+                                Assessment Not Yet Available
+
+                            </button>
+
+                        @endif
 
                 </div>
 

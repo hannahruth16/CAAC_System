@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Assessment extends Model
 {
@@ -53,6 +54,11 @@ class Assessment extends Model
     public function questions()
     {
         return $this->hasMany(AssessmentQuestion::class, 'assessment_id', 'assessment_id')->orderBy('order_number');
+    }
+
+    public function attempts(): HasMany
+    {
+        return $this->hasMany(AssessmentAttempt::class, 'assessment_id', 'assessment_id');
     }
 
 }

@@ -12,6 +12,7 @@ use App\Http\Controllers\Treasurer\TreasurerPaymentController;
 use App\Http\Controllers\Admin\AssessmentController;
 use App\Http\Controllers\TrainingCommittee\TrainingCommitteeController;
 use App\Http\Controllers\Admin\AssessmentQuestionController;
+use App\Http\Controllers\User\AssessmentTakingController;
 
 // Show login page
 Route::get('/', [LoginController::class, 'showLoginForm'])
@@ -176,6 +177,35 @@ Route::middleware(['auth'])
 
         Route::post('/courses/mandatory/{course_id}/payment', [CoursePaymentController::class, 'submit'])
             ->name('courses.payment.submit');
+
+        // Assessment Taking Module
+        Route::get('/courses/{courseId}/assessments', [AssessmentTakingController::class, 'index'])
+        ->name('assessments.index');
+
+        Route::post(
+            '/assessments/{assessmentId}/start',
+            [AssessmentTakingController::class, 'start']
+        )->name('assessments.start');
+
+        Route::get(
+            '/assessments/attempt/{attemptId}',
+            [AssessmentTakingController::class, 'take']
+        )->name('assessments.take');
+
+        Route::post(
+            '/assessments/attempt/{attemptId}/submit',
+            [AssessmentTakingController::class, 'submit']
+        )->name('assessments.submit');
+
+        Route::get(
+            '/assessments/attempt/{attemptId}/result',
+            [AssessmentTakingController::class, 'result']
+        )->name('assessments.result');
+
+        Route::get(
+            '/courses/{courseId}/assessment-history',
+            [AssessmentTakingController::class, 'history']
+        )->name('assessments.history');
 
     }); 
 

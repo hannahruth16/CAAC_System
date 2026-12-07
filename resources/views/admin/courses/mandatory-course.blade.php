@@ -25,86 +25,76 @@
 
     </div>
 
-
     {{-- COURSE SUMMARY --}}
     <div class="row g-3 mb-4">
 
-        <div class="col-md-4">
-
+        {{-- TOTAL COURSES --}}
+        <div class="col-md-3">
             <div class="card border-0 shadow-sm h-100">
-
                 <div class="card-body">
-
                     <div class="d-flex justify-content-between align-items-center">
-
                         <div>
                             <p class="text-muted mb-1">Total Courses</p>
-
                             <h3 class="fw-bold mb-0">
-                                {{ $mandatory_courses->count() }}
+                                {{ $totalCourses }}
                             </h3>
                         </div>
-
-                        <i class="bi bi-book fs-1" style="color: #00441b;"></i>
-
+                        <i class="bi bi-book fs-1"
+                        style="color: #00441b;"></i>
                     </div>
-
                 </div>
-
             </div>
-
         </div>
 
-
-        <div class="col-md-4">
-
+        {{-- FOR PAYMENT --}}
+        <div class="col-md-3">
             <div class="card border-0 shadow-sm h-100">
-
                 <div class="card-body">
-
                     <div class="d-flex justify-content-between align-items-center">
-
                         <div>
-                            <p class="text-muted mb-1">Completed</p>
-
-                            <h3 class="fw-bold text-success mb-0">0</h3>
-                        </div>
-
-                        <i class="bi bi-check-circle fs-1 text-success"></i>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        <div class="col-md-4">
-
-            <div class="card border-0 shadow-sm h-100">
-
-                <div class="card-body">
-
-                    <div class="d-flex justify-content-between align-items-center">
-
-                        <div>
-                            <p class="text-muted mb-1">Pending</p>
-
+                            <p class="text-muted mb-1">For Payment</p>
                             <h3 class="fw-bold text-warning mb-0">
-                                {{ $mandatory_courses->count() }}
+                                {{ $forPayment }}
                             </h3>
                         </div>
-
-                        <i class="bi bi-clock-history fs-1 text-warning"></i>
-
+                        <i class="bi bi-wallet2 fs-1 text-warning"></i>
                     </div>
-
                 </div>
-
             </div>
+        </div>
 
+        {{-- SCHEDULED --}}
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Scheduled</p>
+                            <h3 class="fw-bold text-primary mb-0">
+                                {{ $scheduledCourses }}
+                            </h3>
+                        </div>
+                        <i class="bi bi-calendar-check fs-1 text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {{-- DONE ASSESSMENT --}}
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="text-muted mb-1">Done Assessment</p>
+                            <h3 class="fw-bold text-success mb-0">
+                                {{ $doneAssessmentCount ?? 0 }}
+                            </h3>
+                        </div>
+                        <i class="bi bi-patch-check fs-1 text-success"></i>
+                    </div>
+                </div>
+            </div>
         </div>
 
     </div>
@@ -128,6 +118,8 @@
                 @php
                     $userCourse = $course->userCourses->first();
                     $payment = $userCourse?->latestPayment;
+                    $schedule = $userCourse?->latestSchedule;
+                    $latestAttempt = $course->latestAttempt;
                 @endphp
 
                 @if($loop->first)
@@ -174,6 +166,16 @@
                                 </span>
 
                             </div>
+
+                            <h5 class="fw-bold mb-2">
+                                {{ $course->course_name }}
+                            </h5>
+
+                            <p class="text-muted small mb-3">
+
+                                {{ Str::limit($course->course_description, 110) }}
+
+                            </p>
 
                             {{-- PAYMENT STATUS --}}
                             <div class="mb-3">
@@ -234,18 +236,127 @@
                                 @endif
 
                             </div>
+       
+                            {{-- WEBINAR SCHEDULE --}}
+                            <div class="mb-3">
 
-                            <h5 class="fw-bold mb-2">
-                                {{ $course->course_name }}
-                            </h5>
+                                <small class="text-muted d-block mb-2">
+                                    <i class="bi bi-camera-video me-1"></i>
+                                    Webinar Schedule
+                                </small>
 
-                            <p class="text-muted small mb-3"
-                               style="min-height: 60px;">
+                                @if($schedule)
 
-                                {{ Str::limit($course->course_description, 110) }}
+                                    <div class="p-3 rounded border border-success bg-light">
 
-                            </p>
+                                        <div class="d-flex align-items-center mb-2">
+                                            <span class="badge bg-success">
+                                                <i class="bi bi-check-circle-fill me-1"></i>
+                                                Scheduled
+                                            </span>
+                                        </div>
 
+                                        <div class="small mb-3">
+
+                                            <div class="mb-2">
+                                                <i class="bi bi-calendar-event text-success me-2"></i>
+                                                <strong>Date:</strong>
+                                                {{ \Carbon\Carbon::parse($schedule->webinar_date)->format('F d, Y') }}
+                                            </div>
+
+                                            <div class="mb-2">
+                                                <i class="bi bi-clock text-success me-2"></i>
+                                                <strong>Time:</strong>
+                                                {{ \Carbon\Carbon::parse($schedule->start_time)->format('h:i A') }}
+                                                -
+                                                {{ \Carbon\Carbon::parse($schedule->end_time)->format('h:i A') }}
+                                            </div>
+
+                                        </div>
+
+                                        {{-- JOIN WEBINAR --}}
+                                        @if($schedule->webinar_link)
+
+                                            <a href="{{ $schedule->webinar_link }}"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            class="btn btn-success btn-sm w-100 mb-2">
+
+                                                <i class="bi bi-camera-video-fill me-1"></i>
+                                                Join Webinar
+
+                                            </a>
+
+                                        @endif
+
+                                        {{-- COURSE ASSESSMENT --}}
+                                        @if($schedule->assessment_enabled)
+                                            @if($latestAttempt && $latestAttempt->result === 'Passed')
+
+                                                <button class="btn btn-outline-success btn-sm w-100 mb-2" disabled>
+                                                    <i class="bi bi-check-circle-fill"></i>
+                                                    <strong>Assessment Passed!</strong>
+                                                </button>
+
+                                                <a href="{{ route('user.assessments.index', $userCourse->course_id) }}"
+                                                    class="btn btn-outline-success btn-sm w-100 mb-2">
+                                                    <i class="bi bi-clock-history me-1"></i>
+                                                    View Assessment
+                                                </a>
+
+                                            @elseif($latestAttempt && $latestAttempt->result === 'Failed')
+
+                                                <button class="btn btn-outline-danger btn-sm w-100 mb-2" disabled>
+                                                    <i class="bi bi-x-circle-fill"></i>
+                                                    <strong>Assessment Failed</strong>
+                                                </button>
+
+                                                <a href="{{ route('user.assessments.index', $course->course_id) }}"
+                                                class="btn btn-outline-warning btn-sm w-100 mb-2">
+                                                    <i class="bi bi-arrow-repeat"></i>
+                                                    Retake Assessment
+                                                </a>
+
+                                            @else
+
+                                                <a href="{{ route('user.assessments.index', $course->course_id) }}"
+                                                class="btn btn-success btn-sm w-100">
+                                                    <i class="bi bi-clipboard-check"></i>
+                                                    Take Course Assessment
+                                                </a>
+
+                                            @endif
+
+                                        @else
+
+                                            <button class="btn btn-outline-secondary btn-sm w-100" disabled>
+                                                <i class="bi bi-lock"></i>
+                                                Assessment Not Yet Available
+                                            </button>
+
+                                        @endif
+
+                                    </div>
+
+                                @else
+
+                                    <div class="p-3 rounded border bg-light">
+
+                                        <span class="badge bg-secondary mb-2">
+                                            <i class="bi bi-hourglass-split me-1"></i>
+                                            Not Yet Scheduled
+                                        </span>
+
+                                        <p class="text-muted small mb-0">
+                                            Your webinar schedule has not yet been assigned.
+                                            Please check again later.
+                                        </p>
+
+                                    </div>
+
+                                @endif
+
+                            </div>
 
                             <div class="mt-auto">
 
