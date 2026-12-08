@@ -18,12 +18,14 @@ class Course extends Model
         'course_amount',
         'course_status',
         'course_version',
-        'is_mandatory'
+        'is_mandatory',
+        'has_assessment'
     ];
 
     protected $casts = [
         'course_amount' => 'decimal:2',
-        'is_mandatory' => 'boolean'
+        'is_mandatory' => 'boolean',
+        'has_assessment' => 'boolean'
     ];
 
     public function userCourses(): HasMany

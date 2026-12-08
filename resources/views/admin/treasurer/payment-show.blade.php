@@ -9,7 +9,7 @@
 
     <br>
     {{-- PAGE HEADER --}}
-    <div class="card border-0 shadow-sm mb-4">
+    <div  class="card border-0 shadow-sm heading-card mb-4">
         <div class="card-body p-4">
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
@@ -266,7 +266,7 @@
                         </p>
 
                         <small class="text-muted">
-                            Reviewed:
+                            Date:
 
                             {{ $latestReview->reviewed_at
                                 ? \Carbon\Carbon::parse($latestReview->reviewed_at)->format('F d, Y h:i A')

@@ -139,7 +139,6 @@ class CoursePaymentController extends Controller
         );
     }
 
-
     public function viewProof($id)
     {
         $payment = Payment::with('userCourse')->findOrFail($id);

@@ -192,23 +192,23 @@ class AssessmentController extends Controller
     /**
      * Delete assessment.
      */
-public function delete($id)
-{
-    $assessment = Assessment::findOrFail($id);
+    public function delete($id)
+    {
+        $assessment = Assessment::findOrFail($id);
 
-    // Prevent deletion if there are existing assessment attempts
-    if (AssessmentAttempt::where('assessment_id', $id)->exists()) {
+        // Prevent deletion if there are existing assessment attempts
+        if (AssessmentAttempt::where('assessment_id', $id)->exists()) {
+
+            return redirect()
+                ->route('admin.assessments.assessment')
+                ->with('error', 'This assessment cannot be deleted because members already have assessment attempts.');
+        }
+
+        // Delete assessment
+        $assessment->delete();
 
         return redirect()
             ->route('admin.assessments.assessment')
-            ->with('error', 'This assessment cannot be deleted because members already have assessment attempts.');
+            ->with('success', 'Assessment successfully deleted!');
     }
-
-    // Delete assessment
-    $assessment->delete();
-
-    return redirect()
-        ->route('admin.assessments.assessment')
-        ->with('success', 'Assessment successfully deleted!');
-}
 }

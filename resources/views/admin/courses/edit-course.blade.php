@@ -313,6 +313,50 @@
 
                     </div>
 
+                    {{-- Has Assessment --}}
+                    <div class="col-md-6">
+
+                        <label class="form-label fw-semibold">
+                            Course Assessment
+                        </label>
+
+                        <div class="form-check form-switch mt-2">
+
+                            <input type="hidden"
+                                name="has_assessment"
+                                value="0">
+
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                name="has_assessment"
+                                id="has_assessment"
+                                value="1"
+                                role="switch"
+                                {{ old('has_assessment', $course->has_assessment ? '1' : '0') == '1' ? 'checked' : '' }}
+                            >
+
+                            <label class="form-check-label fw-semibold"
+                                for="has_assessment">
+
+                                Enable Assessment
+
+                            </label>
+
+                        </div>
+
+                        <small class="text-muted">
+                            Enable or disable the assessment requirement for this course.
+                        </small>
+
+                        @error('has_assessment')
+                            <div class="text-danger small mt-1">
+                                {{ $message }}
+                            </div>
+                        @enderror
+
+                    </div>
+
 
                     {{-- Course Amount --}}
                     <div class="col-md-6">

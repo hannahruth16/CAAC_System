@@ -202,6 +202,35 @@
 
                 </div>
 
+                {{-- Assessment Status --}}
+                <div class="col-md-6">
+
+                    <label class="form-label fw-semibold text-muted">
+                        Assessment Requirement
+                    </label>
+
+                    <div class="form-control bg-light">
+
+                        @if($course->has_assessment)
+
+                            <span class="text-success fw-semibold">
+                                <i class="bi bi-check-circle-fill me-1"></i>
+                                Enabled
+                            </span>
+
+                        @else
+
+                            <span class="text-secondary fw-semibold">
+                                <i class="bi bi-x-circle-fill me-1"></i>
+                                Not Required
+                            </span>
+
+                        @endif
+
+                    </div>
+
+                </div>
+
             </div>
 
         </div>

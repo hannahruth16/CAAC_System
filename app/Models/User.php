@@ -26,6 +26,8 @@ class User extends Authenticatable
         'password',
         'account_status',
         'failed_login_attempts',
+        'mandatory_training_completed_at',
+        'mandatory_training_email_sent_at',
     ];
 
     protected $hidden = [
@@ -38,6 +40,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'mandatory_training_completed_at' => 'datetime',
+            'mandatory_training_email_sent_at' => 'datetime',
         ];
     }
 

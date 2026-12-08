@@ -13,6 +13,7 @@ use App\Models\AssessmentAnswer;
 use App\Models\AssessmentQuestion;
 use Illuminate\Validation\ValidationException;
 use App\Models\AssessmentAttemptQuestion;
+use App\Http\Controllers\Admin\MandatoryTrainingCompletionService;
 
 class AssessmentTakingController extends Controller
 {
@@ -367,7 +368,7 @@ class AssessmentTakingController extends Controller
 
         return $userCourse;
     }
-   
+
     // Submit Assessment and Calculate Result
     public function submit(Request $request, $attemptId)
     {
@@ -376,32 +377,27 @@ class AssessmentTakingController extends Controller
             'answers.*' => ['required', 'integer'],
         ]);
 
-        // Retrieve the member's assessment attempt.
         $attempt = AssessmentAttempt::with('assessment')
             ->where('attempt_id', $attemptId)
             ->where('user_id', Auth::id())
             ->firstOrFail();
 
-        // Confirm that the assessment is still available to this member.
         $this->getEligibleUserCourse($attempt->assessment);
 
         DB::transaction(function () use ($attemptId, $validated) {
 
-            // Lock the attempt and verify ownership.
             $attempt = AssessmentAttempt::with('assessment')
                 ->where('attempt_id', $attemptId)
                 ->where('user_id', Auth::id())
                 ->lockForUpdate()
                 ->firstOrFail();
 
-            // Prevent submitting an already completed attempt.
             if ($attempt->status === 'Submitted') {
                 abort(403, 'This assessment has already been submitted.');
             }
 
             $assessment = $attempt->assessment;
 
-            // Retrieve ONLY the questions assigned to this attempt.
             $selections = $attempt->selectedQuestions()
                 ->with('question.choices')
                 ->orderBy('order_number')
@@ -421,7 +417,6 @@ class AssessmentTakingController extends Controller
                 ]);
             }
 
-            // Require an answer for every assigned question.
             $submittedAnswers = $validated['answers'];
 
             $expectedQuestionIds = $questions
@@ -450,7 +445,6 @@ class AssessmentTakingController extends Controller
 
                 $selectedChoiceId = $submittedAnswers[$question->question_id];
 
-                // Make sure the selected choice belongs to this question.
                 $selectedChoice = $question->choices->firstWhere(
                     'choice_id',
                     (int) $selectedChoiceId
@@ -471,7 +465,6 @@ class AssessmentTakingController extends Controller
                 $totalPoints += $questionPoints;
                 $earnedPoints += $pointsEarned;
 
-                // Save the member's answer.
                 AssessmentAnswer::create([
                     'attempt_id' => $attempt->attempt_id,
                     'question_id' => $question->question_id,
@@ -481,12 +474,10 @@ class AssessmentTakingController extends Controller
                 ]);
             }
 
-            // Calculate the final percentage.
             $scorePercentage = $totalPoints > 0
                 ? ($earnedPoints / $totalPoints) * 100
                 : 0;
 
-            // Determine whether the member passed or failed.
             $result = $scorePercentage >= (float) $assessment->passing_score
                 ? 'Passed'
                 : 'Failed';
@@ -501,7 +492,24 @@ class AssessmentTakingController extends Controller
                 'status' => 'Submitted',
                 'submitted_at' => now(),
             ]);
+
+            $userId = Auth::user()->user_id;
+            // AUTOMATICALLY COMPLETE THE COURSE IF THE MEMBER PASSES.
+            if ($result === 'Passed') {
+
+                UserCourse::where('user_id', Auth::id())
+                    ->where('course_id', $assessment->course_id)
+                    ->update([
+                        'enrollment_status' => 'completed',
+                    ]);
+
+            }
+
         });
+
+        // CHECK IF BOTH MANDATORY COURSES ARE COMPLETED.
+        app(MandatoryTrainingCompletionService::class)
+            ->check(Auth::user());
 
         return redirect()->route(
             'user.assessments.result',

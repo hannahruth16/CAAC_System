@@ -173,6 +173,9 @@ Route::middleware(['auth'])
         Route::post('/courses/mandatory/{course_id}/payment', [CoursePaymentController::class, 'submit'])
             ->name('courses.payment.submit');
 
+        Route::post('/courses/{course_id}/complete', [CourseController::class, 'completeCourse'])
+            ->name('courses.complete');
+
         // Assessment Taking Module
         Route::get('/courses/{courseId}/assessments', [AssessmentTakingController::class, 'index'])
             ->name('assessments.index');

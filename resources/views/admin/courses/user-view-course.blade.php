@@ -495,10 +495,9 @@
                 $schedule = $userCourse?->latestSchedule;
                 $paymentVerified = $userCourse?->latestPayment?->payment_status === 'verified';
 
-                $isScheduledToday = $schedule->webinar_date &&
-                \Carbon\Carbon::parse($schedule->webinar_date, 'Asia/Manila')->toDateString()
-                === now('Asia/Manila')->toDateString();
-
+                $isScheduledToday = $schedule?->webinar_date &&
+                    \Carbon\Carbon::parse($schedule->webinar_date, 'Asia/Manila')->toDateString()
+                    === now('Asia/Manila')->toDateString();
             @endphp
 
 
@@ -592,109 +591,172 @@
                     @if($isScheduledToday)
 
                         @if($latestAttempt?->result !== 'Passed')
+                            
+                            @if(
+                                $latestAttempt?->result !== 'Passed' &&
+                                $userCourse->enrollment_status !== 'completed'
+                            )
 
-                            @if($schedule->webinar_link)
+                                @if($schedule->webinar_link)
 
-                                <a href="{{ $schedule->webinar_link }}"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    class="btn btn-primary">
+                                    <a href="{{ $schedule->webinar_link }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="btn btn-primary">
 
-                                    <i class="bi bi-camera-video me-1"></i>
-                                    Join Webinar
+                                        <i class="bi bi-camera-video me-1"></i>
+                                        Join Webinar
 
-                                </a>
+                                    </a>
+
+                                @endif
+
+                            @endif
+
+                            {{-- COMPLETED COURSE BUTTON FOR COURSES WITHOUT ASSESSMENT --}}
+                            @if(!$course->has_assessment)
+
+                                @if($userCourse?->enrollment_status === 'completed')
+                                    <div class="alert alert-success mt-3 w-100">
+
+                                        <strong>
+                                            <i class="bi bi-mortarboard-fill me-1"></i>
+                                            Course Completed!
+                                        </strong>
+
+                                        <p class="mb-0 mt-1">
+                                            Congratulations! You have successfully completed
+                                            this course. You may review your assessment results
+                                            through the buttons below.
+                                        </p>
+
+                                    </div>
+                                @else
+
+                                    <button type="button"
+                                            class="btn btn-outline-success"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#completeCourseModal">
+
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Completed Course
+
+                                    </button>
+
+                                @endif
 
                             @endif
 
                         @endif
 
-                        @if($schedule->assessment_enabled)
+                        {{-- COURSE ASSESSMENT --}}
+                        @if($course->has_assessment)
+                            
+                            @if($schedule->assessment_enabled)
 
-                            @if(!$latestAttempt)
+                                @if(!$latestAttempt)
 
-                                {{-- NO ATTEMPT YET --}}
-                                <a href="{{ route('user.assessments.index', $course->course_id) }}"
-                                class="btn btn-success">
-                                    <i class="bi bi-clipboard-check me-1"></i>
-                                    Take Course Assessment
-                                </a>
-
-                            @elseif($latestAttempt->result === 'Failed')
-
-                                {{-- FAILED --}}
-                                <div class="alert alert-danger mt-3 w-100">
-
-                                    <strong>
-                                        <i class="bi bi-x-circle-fill me-1"></i>
-                                        Assessment Failed
-                                    </strong>
-
-                                    <p class="mb-0 mt-1">
-                                        Unfortunately, you did not pass the assessment.
-                                        You may retake the assessment.
-                                    </p>
-
-                                </div>
-
-                                <div class="d-flex flex-wrap gap-2">
+                                    {{-- NO ATTEMPT YET --}}
                                     <a href="{{ route('user.assessments.index', $course->course_id) }}"
-                                        class="btn btn-danger btn-sm">
-                                        <i class="bi bi-arrow-repeat me-1"></i>
-                                        Retake Assessment
-                                    </a>
-                                </div>
+                                        class="btn btn-success">
 
-                            @elseif($latestAttempt->result === 'Passed')
-
-                                {{-- PASSED --}}
-                                <div class="alert alert-success mt-3 w-100">
-
-                                    <strong>
-                                        <i class="bi bi-check-circle-fill me-1"></i>
-                                        Assessment Passed!
-                                    </strong>
-
-                                    <p class="mb-0 mt-1">
-                                        Congratulations! You have successfully passed
-                                        the course assessment.
-                                    </p>
-
-                                </div>
-
-                                <div class="d-flex flex-wrap gap-2">
-
-                                    <a href="{{ route('user.assessments.history', $course->course_id) }}"
-                                    class="btn btn-outline-primary">
-
-                                        <i class="bi bi-clock-history me-1"></i>
-                                        Assessment History
+                                        <i class="bi bi-clipboard-check me-1"></i>
+                                        Take Course Assessment
 
                                     </a>
 
-                                    <a href="{{ route('user.assessments.result', [
-                                            $course->course_id,
-                                            $latestAttempt->attempt_id
-                                        ]) }}"
-                                    class="btn btn-success">
+                                @elseif($latestAttempt->result === 'Failed')
 
-                                        <i class="bi bi-file-earmark-text me-1"></i>
-                                        Assessment Details
+                                    {{-- FAILED --}}
+                                    <div class="alert alert-danger mt-3 w-100">
 
-                                    </a>
+                                        <strong>
+                                            <i class="bi bi-x-circle-fill me-1"></i>
+                                            Assessment Failed
+                                        </strong>
 
-                                </div>
+                                        <p class="mb-0 mt-1">
+                                            Unfortunately, you did not pass the assessment.
+                                            You may retake the assessment.
+                                        </p>
+
+                                    </div>
+
+                                    <div class="d-flex flex-wrap gap-2">
+
+                                        <a href="{{ route('user.assessments.index', $course->course_id) }}"
+                                            class="btn btn-danger btn-sm">
+
+                                            <i class="bi bi-arrow-repeat me-1"></i>
+                                            Retake Assessment
+
+                                        </a>
+
+                                    </div>
+
+                                @elseif($latestAttempt->result === 'Passed')
+
+                                    {{-- PASSED --}}
+                                    <div class="alert alert-success mt-3 w-100">
+
+                                        <strong>
+                                            <i class="bi bi-check-circle-fill me-1"></i>
+                                            Assessment Passed!
+                                        </strong>
+
+                                        <p class="mb-0 mt-1">
+                                            Congratulations! You have successfully passed and completed
+                                            the course assessment.
+                                        </p>
+
+                                    </div>
+
+                                    <div class="d-flex flex-wrap gap-2">
+
+                                        <a href="{{ route('user.assessments.history', $course->course_id) }}"
+                                            class="btn btn-outline-primary">
+
+                                            <i class="bi bi-clock-history me-1"></i>
+                                            Assessment History
+
+                                        </a>
+
+                                        <a href="{{ route('user.assessments.result', [
+                                                $course->course_id,
+                                                $latestAttempt->attempt_id
+                                            ]) }}"
+                                            class="btn btn-success">
+
+                                            <i class="bi bi-file-earmark-text me-1"></i>
+                                            Assessment Details
+
+                                        </a>
+
+                                    </div>
+
+                                @endif
+
+                            @else
+
+                                <button class="btn btn-outline-secondary" disabled>
+
+                                    <i class="bi bi-lock me-1"></i>
+                                    Assessment Not Yet Available
+
+                                </button>
 
                             @endif
 
                         @else
 
-                            <button class="btn btn-outline-secondary" disabled>
+                            {{-- NO ASSESSMENT REQUIRED --}}
+                            <div class="alert alert-info mt-3 w-100 mb-0">
 
-                                <i class="bi bi-lock me-1"></i>
-                                Assessment Not Yet Available
+                                <i class="bi bi-info-circle me-1"></i>
 
-                            </button>
+                                No assessment is required for this course.
+
+                            </div>
 
                         @endif
 
@@ -706,6 +768,75 @@
                         </button>
 
                     @endif
+
+                </div>
+
+                {{-- COMPLETE COURSE CONFIRMATION MODAL --}}
+                <div class="modal fade" id="completeCourseModal" tabindex="-1"
+                    aria-labelledby="completeCourseModalLabel" aria-hidden="true">
+
+                    <div class="modal-dialog modal-dialog-centered">
+
+                        <div class="modal-content">
+
+                            <div class="modal-header">
+
+                                <h5 class="modal-title" id="completeCourseModalLabel">
+                                    <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                    Confirm Course Completion
+                                </h5>
+
+                                <button type="button" class="btn-close"
+                                        data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+
+                            </div>
+
+                            <div class="modal-body text-center py-4">
+
+                                <i class="bi bi-patch-check text-success"
+                                style="font-size: 3rem;"></i>
+
+                                <h5 class="mt-3">Are you sure?</h5>
+
+                                <p class="text-muted mb-0">
+                                    Are you sure you want to mark
+                                    <strong>{{ $course->course_title }}</strong>
+                                    as completed?
+                                </p>
+
+                                <small class="text-muted">
+                                    Once completed, this course will be marked as finished
+                                    in your course enrollment.
+                                </small>
+
+                            </div>
+
+                            <div class="modal-footer justify-content-center">
+
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
+                                        data-bs-dismiss="modal">
+                                    Cancel
+                                </button>
+
+                                <form action="{{ route('user.courses.complete', $course->course_id) }}"
+                                    method="POST">
+
+                                    @csrf
+
+                                    <button type="submit" class="btn btn-success">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Yes, Complete Course
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </div>
+
+                    </div>
 
                 </div>
 

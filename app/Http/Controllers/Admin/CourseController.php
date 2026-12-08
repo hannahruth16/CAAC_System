@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\UserCourse;
 use App\Models\AssessmentAttempt;
 use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Admin\MandatoryTrainingCompletionService;
 
 
 class CourseController extends Controller
@@ -43,6 +44,7 @@ class CourseController extends Controller
             'course_status' => 'required|in:Draft,Publish',
             'course_version' => 'required|string|max:50',
             'is_mandatory' => 'required|boolean',
+            'has_assessment' => 'required|boolean',
         ]);
 
         // Upload course image
@@ -85,6 +87,7 @@ class CourseController extends Controller
             'is_mandatory' => 'required|boolean',
             'course_amount' => 'required|numeric|min:0',
             'course_version' => 'required|string|max:50',
+            'has_assessment' => 'required|boolean',
         ]);
 
         // Remove existing image
@@ -214,6 +217,72 @@ class CourseController extends Controller
         $non_mandatory_courses = Course::where('is_mandatory', false)->get();
 
         return view('admin.courses.non-mandatory-course', compact('non_mandatory_courses'));
+    }
+
+    // Mark course as completed (for courses without assessments)
+    public function completeCourse($course_id)
+    {
+        $userId = Auth::user()->user_id;
+
+        $course = Course::where('course_id', $course_id)
+            ->where('is_mandatory', true)
+            ->where('course_status', 'Publish')
+            ->firstOrFail();
+
+        // Only courses without assessments can use this action.
+        abort_if(
+            $course->has_assessment,
+            403,
+            'This course requires an assessment.'
+        );
+
+        // Get the logged-in user's enrollment for this course.
+        $userCourse = UserCourse::where('user_id', $userId)
+            ->where('course_id', $course->course_id)
+            ->firstOrFail();
+
+        // Require verified payment for paid courses.
+        if ($course->course_amount > 0) {
+            abort_unless(
+                $userCourse->latestPayment?->payment_status === 'verified',
+                403,
+                'Your course payment must be verified first.'
+            );
+        }
+
+        // Require an assigned webinar schedule.
+        $schedule = $userCourse->latestSchedule;
+
+        abort_unless($schedule, 403, 'No webinar schedule has been assigned.');
+
+        // Allow completion on the scheduled webinar date.
+        $webinarDate = \Carbon\Carbon::parse(
+            $schedule->webinar_date,
+            'Asia/Manila'
+        )->toDateString();
+
+        abort_unless(
+            $webinarDate === now('Asia/Manila')->toDateString(),
+            403,
+            'You can only mark this course as completed on its scheduled webinar date.'
+        );
+
+        // Prevent changing the status again if already completed.
+        if ($userCourse->enrollment_status === 'completed') {
+            return back()->with('info', 'This course is already marked as completed.');
+        }
+
+        $userCourse->enrollment_status = 'completed';
+        $userCourse->save();
+
+        // CHECK IF BOTH MANDATORY COURSES ARE COMPLETED.
+        app(MandatoryTrainingCompletionService::class)
+            ->check(Auth::user());
+
+        return back()->with(
+            'success',
+            'Congratulations! You have marked this course as completed.'
+        );
     }
 
     //Delete Course
