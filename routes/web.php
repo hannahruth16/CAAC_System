@@ -14,8 +14,14 @@ use App\Http\Controllers\TrainingCommittee\TrainingCommitteeController;
 use App\Http\Controllers\Admin\AssessmentQuestionController;
 use App\Http\Controllers\User\AssessmentTakingController;
 
+
+// Landing Page
+Route::get('/', function () {
+    return view('landing-page');
+})->name('home');
+
 // Show login page
-Route::get('/', [LoginController::class, 'showLoginForm'])
+Route::get('/login', [LoginController::class, 'showLoginForm'])
     ->name('login');
 
 // Process login form
