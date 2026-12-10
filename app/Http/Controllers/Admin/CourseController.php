@@ -196,6 +196,9 @@ class CourseController extends Controller
         ->where('course_id', $course->course_id)
         ->first();
 
+        // GET LATEST WEBINAR SCHEDULE
+        $schedule = $userCourse?->latestSchedule;
+
         // GET LATEST ASSESSMENT ATTEMPT
         $latestAttempt = AssessmentAttempt::with('assessment')
             ->where('user_id', auth()->user()->user_id)
@@ -209,6 +212,7 @@ class CourseController extends Controller
         return view('admin.courses.user-view-course', compact(
             'course',
             'userCourse',
+            'schedule',
             'latestAttempt'
         ));
     }

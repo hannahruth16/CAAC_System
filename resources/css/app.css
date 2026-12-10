@@ -1,6 +1,16 @@
 @import 'tailwindcss';
 @import 'bootstrap/dist/css/bootstrap.min.css';
 
+:root {
+    --caac-green: #06452B;
+    --caac-dark: #03351F;
+    --caac-leaf: #145C38;
+    --caac-gold: #D5A52C;
+    --caac-light-green: #f7fcf5;
+    --caac-yellow-green: #e5f5e0;
+    --caac-muted: #738276;
+}
+
 body {
     overflow-x: hidden;
 }
@@ -11,7 +21,7 @@ body {
 
 .top-navbar {
     height: 65px;
-    background: #00441b;
+    background: var(--caac-green);
     color: white;
     position: fixed;
     top: 0;
@@ -42,7 +52,7 @@ body {
     left: 0;
     bottom: 0;
     width: 250px;
-    background: #001a0a;
+    background: var(--caac-dark);
     border-right: 1px solid #dee2e6;
     transition: width .3s ease, transform .3s ease;
     z-index: 1030;
@@ -71,7 +81,7 @@ body {
     margin-bottom: 5px;
     white-space: nowrap;
     transition: .2s;
-    background: #e5f5e0;
+    background: var(--caac-yellow-green);
     font-weight: 500;
 }
 
@@ -86,13 +96,13 @@ body {
 }
 
 .sidebar .nav-link:hover {
-    background: #f7fcf5;
-    color: #00441b;
+    background: var(--caac-light-green);
+    color: var(--caac-dark);
 }
 
 .sidebar .nav-link.active {
-    background: #013215;
-    color: #f7fcf5;
+    background: var(--caac-muted) !important;
+    color: #ffffff !important;
     font-weight: 600;
 }
 
@@ -136,8 +146,8 @@ body.sidebar-collapsed .main-content {
 
 /* Inactive Tabs */
 .nav-tabs .nav-link {
-    color: #00441b !important;
-    background-color: #e5f5e0;
+    color:var(--caac-dark) !important;
+    background-color: var(--caac-yellow-green);
     margin: .5px;
     font-weight: 600;
 }
@@ -145,13 +155,13 @@ body.sidebar-collapsed .main-content {
 /* Active Tab */
 .nav-tabs .nav-link.active {
     color: #ffffff !important;
-    background-color: #00441b !important;
+    background-color: var(--caac-dark) !important;
 }
 
 /* Hover */
 .nav-tabs .nav-link:hover:not(.active) {
-    color: #00441b !important;
-    background-color: #f7fcf5;
+    color: var(--caac-dark) !important;
+    background-color: var(--caac-light-green);
 }
 
 /* =========================================
@@ -161,7 +171,7 @@ body.sidebar-collapsed .main-content {
 .heading {
     font-size: 2rem;
     font-weight: 700;
-    color: #00441b;
+    color: var(--caac-dark);
 }
 
 .registration-table {
@@ -187,8 +197,8 @@ body.sidebar-collapsed .main-content {
 }
 
 .table thead th {
-    background-color: #f7fcf5;
-    color: #00441b !important;
+    background-color: var(--caac-light-green);
+    color: var(--caac-dark) !important;
     font-weight: 700;
     border: none;
 }
@@ -198,27 +208,27 @@ body.sidebar-collapsed .main-content {
 ========================================= */
 
 .btn-primary {
-    background-color: #00441b !important;
+    background-color: var(--caac-dark) !important;
     color: #ffffff !important;
     border: none !important;
 }
 
 .btn-primary:hover {
-    background-color: #015221 !important;
+    background-color: var(--caac-dark) !important;
     color: #ffffff !important;
 }
 
 .btn-outline-primary {
-    color: #00441b !important;
-    border-color: #00441b !important;
+    color: var(--caac-gold) !important;
+    border-color: var(--caac-dark) !important;
     background-color: transparent;
 }
 
 /* Hover Effect */
 .btn-outline-primary:hover {
-    color: #00441b !important;
-    background-color: #f7fcf5 !important;
-    border-color: #00441b !important;
+    color: var(--caac-dark) !important;
+    background-color: var(--caac-yellow-green) !important;
+    border-color: var(--caac-dark) !important;
 }
 
 /* =========================================
@@ -226,7 +236,7 @@ body.sidebar-collapsed .main-content {
 ========================================= */
 
 h5.text-primary {
-    color: #00441b !important;
+    color: var(--caac-dark) !important;
 }
 
 /* =========================================
@@ -234,7 +244,7 @@ h5.text-primary {
 ========================================= */
 
 .badge.bg-primary {
-    background-color: #00441b !important;
+    background-color: var(--caac-dark) !important;
     color: #ffffff !important;
 }
 
@@ -243,30 +253,30 @@ h5.text-primary {
 ========================================= */
 
 .card.border-0.shadow-sm.heading-card {
-    background-color: #f7fcf5;
+    background-color: var(--caac-light-green);
     border-radius: 15px;
 }
 
 /* Applicant Name */
 .card h4.fw-bold {
-    color: #00441b !important;
+    color: var(--caac-dark) !important;
     font-weight: 700;
 }
 
 /* Registration Number and Email */
 .card .text-muted {
-    color: #00441b !important;
+    color: var(--caac-dark) !important;
 }
 
 /* Icons */
 .card .bi-person-badge,
 .card .bi-envelope {
-    color: #00441b;
+    color: var(--caac-dark);
 }
 
 /* Important Information */
 .card p strong {
-    color: #00441b;
+    color: var(--caac-dark);
 }
 
 .card .badge {
@@ -280,19 +290,19 @@ h5.text-primary {
 ========================================= */
 
 .card-header.bg-white {
-    background-color: #f7fcf5 !important;
+    background-color: var(--caac-light-green) !important;
     border-bottom: 1px solid #e2e8f0;
 }
 
 /* Card Titles */
 .card-header h5 {
-    color: #00441b !important;
+    color: var(--caac-dark) !important;
     font-weight: 700;
 }
 
 /* Card Header Icons */
 .card-header h5 i {
-    color: #00441b !important;
+    color: var(--caac-dark) !important;
 }
 
 /* =========================================

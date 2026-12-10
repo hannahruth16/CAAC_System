@@ -459,7 +459,7 @@
 
                 <p class="text-success mb-0">
                     <i class="bi bi-check-circle-fill me-1"></i>
-                    Your payment has been successfully validated.
+                    Your payment has been successfully validated on <b>{{ $payment->updated_at->format('F d, Y') }} at {{ $payment->updated_at->format('h:i A') }}</b>.
                 </p>
 
             @elseif($payment->payment_status === 'rejected')
@@ -477,14 +477,14 @@
 
     @endif
 
-    {{-- FUTURE COURSE CONTENT --}}
+    {{-- COURSE CONTENT --}}
     <div class="card border-0 shadow-sm mb-4">
 
         <div class="card-header bg-white py-3">
 
             <h5 class="fw-semibold mb-0">
                 <i class="bi bi-mortarboard me-2 text-primary"></i>
-                Future Course Content
+                Course Content
             </h5>
 
         </div>
@@ -588,7 +588,7 @@
 
                 <div class="d-flex flex-wrap gap-2">
 
-                    @if($isScheduledToday)
+                    <!-- @if($isScheduledToday)
 
                         @if($latestAttempt?->result !== 'Passed')
                             
@@ -767,7 +767,208 @@
                             Webinar Not Yet Available
                         </button>
 
-                    @endif
+                    @endif -->
+
+                {{-- COURSE COMPLETION / WEBINAR SCHEDULE --}}
+                                    
+                                        @if($userCourse?->enrollment_status === 'completed')
+
+                                            {{-- COURSE COMPLETED --}}
+                                            <div class="col-12 p-3 rounded border border-success bg-light text-center">
+                                                <!-- <div class="badge bg-success mb-2">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>
+                                                    Completed
+                                                </div> -->
+                                                
+                                                <div class="text-success fw-bold">
+                                                    <i class="bi bi-mortarboard-fill me-1"></i>
+                                                    Course Completed!
+                                                </div>
+
+                                                <small class="text-muted">
+                                                    You have successfully completed this course.
+                                                </small>
+                                            </div>
+
+                                            @if(!$course->has_assessment)
+
+                                                <div class="col-12 alert alert-info small text-center py-1 px-2 mb-1">
+                                                    <i class="bi bi-info-circle me-1"></i>
+                                                    No assessment is required for this course.
+                                                </div>
+
+                                            @endif
+
+                                            @if($latestAttempt && $latestAttempt->result === 'Passed')
+
+                                                <button class="btn btn-outline-success btn-sm w-100" disabled>
+                                                    <i class="bi bi-check-circle-fill"></i>
+                                                    <strong>You have successfully passed the assessment!</strong>
+                                                </button>
+
+                                                <a href="{{ route('user.assessments.index', $userCourse->course_id) }}"
+                                                    class="btn btn-outline-success btn-sm w-100 mb-2">
+                                                    <i class="bi bi-clock-history me-1"></i>
+                                                    View Assessment
+                                                </a>
+                                            @endif
+
+                                        @else
+
+                                            @if($schedule)
+
+                                                @php
+                                                    $isScheduledToday = $schedule->webinar_date &&
+                                                        \Carbon\Carbon::parse($schedule->webinar_date, 'Asia/Manila')->toDateString()
+                                                        === now('Asia/Manila')->toDateString();
+                                                @endphp
+
+                                                <div class="col-12">
+
+                                                    @if($isScheduledToday)
+
+                                                        {{-- JOIN WEBINAR --}}
+                                                        @if($latestAttempt?->result !== 'Passed')
+
+                                                            @if($schedule->webinar_link)
+
+                                                                <a href="{{ $schedule->webinar_link }}"
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    class="btn btn-primary btn-sm w-100 mb-2">
+
+                                                                    <i class="bi bi-camera-video me-1"></i>
+                                                                    Join Webinar
+
+                                                                </a>
+
+                                                            @endif
+
+                                                        @endif
+
+                                                        {{-- COURSE ASSESSMENT --}}
+                                                        @if(!$course->has_assessment)
+
+                                                            <button type="button"
+                                                                    class="btn btn-outline-success btn-sm w-100 mb-2"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#completeCourseModal">
+
+                                                                <i class="bi bi-check-circle me-1"></i>
+                                                                Completed Course
+
+                                                            </button>
+
+                                                            <div class="col-12 alert alert-info small text-center py-1 px-2">
+                                                                <i class="bi bi-info-circle me-1"></i>
+                                                                No assessment is required for this course.
+                                                            </div>
+
+                                                        @elseif($schedule->assessment_enabled)
+
+                                                            @if($latestAttempt && $latestAttempt->result === 'Passed')
+
+                                                                <button class="btn btn-outline-success btn-sm w-100 mb-2" disabled>
+                                                                    <i class="bi bi-check-circle-fill"></i>
+                                                                    <strong>Assessment Passed!</strong>
+                                                                </button>
+
+                                                                <a href="{{ route('user.assessments.index', $userCourse->course_id) }}"
+                                                                    class="btn btn-outline-success btn-sm w-100 mb-2">
+                                                                    <i class="bi bi-clock-history me-1"></i>
+                                                                    View Assessment
+                                                                </a>
+
+                                                            @elseif($latestAttempt && $latestAttempt->result === 'Failed')
+
+                                                                <button class="btn btn-outline-danger btn-sm w-100 mb-2" disabled>
+                                                                    <i class="bi bi-x-circle-fill"></i>
+                                                                    <strong>Assessment Failed</strong>
+                                                                </button>
+
+                                                                <a href="{{ route('user.assessments.index', $course->course_id) }}"
+                                                                    class="btn btn-outline-warning btn-sm w-100 mb-2">
+                                                                    <i class="bi bi-arrow-repeat me-1"></i>
+                                                                    Retake Assessment
+                                                                </a>
+
+                                                            @else
+
+                                                                <a href="{{ route('user.assessments.index', $course->course_id) }}"
+                                                                    class="btn btn-success btn-sm w-100">
+                                                                    <i class="bi bi-clipboard-check me-1"></i>
+                                                                    Take Course Assessment
+                                                                </a>
+
+                                                            @endif
+
+                                                        @else
+
+                                                            <button class="btn btn-outline-secondary btn-sm w-100" disabled>
+                                                                <i class="bi bi-lock me-1"></i>
+                                                                Assessment Not Yet Available
+                                                            </button>
+
+                                                        @endif
+
+                                                    @else
+
+                                                        @if(\Carbon\Carbon::parse($schedule->webinar_date)->isFuture())
+
+                                                            <div class="alert alert-info small mb-0">
+                                                                <i class="bi bi-info-circle me-1"></i>
+                                                                Your webinar and course assessment will be available on your scheduled date.
+                                                            </div>
+
+                                                        @elseif($latestAttempt && $latestAttempt->result === 'Passed')
+
+                                                            <button class="btn btn-outline-success btn-sm w-100 mb-2" disabled>
+                                                                <i class="bi bi-check-circle-fill"></i>
+                                                                <strong>Assessment Passed!</strong>
+                                                            </button>
+
+                                                            <a href="{{ route('user.assessments.index', $userCourse->course_id) }}"
+                                                                class="btn btn-outline-success btn-sm w-100 mb-2">
+                                                                <i class="bi bi-clock-history me-1"></i>
+                                                                View Assessment
+                                                            </a>
+
+                                                        @else
+
+                                                            <div class="alert alert-info small mb-0">
+                                                                <i class="bi bi-info-circle me-1"></i>
+                                                                Your scheduled webinar date has passed.
+                                                            </div>
+
+                                                        @endif
+
+                                                    @endif
+
+                                                </div>
+
+                                            @else
+
+                                                {{-- NOT YET SCHEDULED --}}
+                                                <div class="p-3 rounded border bg-light">
+
+                                                    <span class="badge bg-secondary mb-2">
+                                                        <i class="bi bi-hourglass-split me-1"></i>
+                                                        Not Yet Scheduled
+                                                    </span>
+
+                                                    <p class="text-muted small mb-0">
+                                                        Your webinar schedule has not yet been assigned.
+                                                        Please check again later.
+                                                    </p>
+
+                                                </div>
+
+                                            @endif
+
+                                        @endif
+
+
+                                    
 
                 </div>
 

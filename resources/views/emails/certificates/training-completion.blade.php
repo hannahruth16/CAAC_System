@@ -9,6 +9,12 @@
             margin: 0;
         }
 
+        :root {
+            --caac-dark: #03351F;
+            --caac-gold: #D5A52C;
+            --caac-light-green: #fffff;
+        }
+
         body {
             font-family: DejaVu Sans, sans-serif;
             margin: 0;
@@ -17,24 +23,22 @@
         }
 
         .certificate {
-            width: 100%;
-            height: 535px;
-            border: 9px double #245c32;
+            border: 9px double  var(--caac-dark);
             padding: 12px;
             box-sizing: border-box;
             text-align: center;
+            height: 185mm;
         }
 
         .inner-border {
-            height: 100%;
-            border: 1px solid #c5a64b;
-            padding: 25px 35px;
+            border: 1px solid #D5A52C;
+            padding: 40px 35px;
             box-sizing: border-box;
             position: relative;
         }
 
         .top-label {
-            color: #a48735;
+            color: var(--caac-gold);
             font-size: 10px;
             letter-spacing: 4px;
             font-weight: bold;
@@ -42,7 +46,7 @@
         }
 
         .cooperative {
-            color: #245c32;
+            color: var(--caac-dark);
             font-family: DejaVu Serif, serif;
             font-size: 22px;
             font-weight: bold;
@@ -58,7 +62,7 @@
         }
 
         .divider {
-            color: #c5a64b;
+            color: var(--caac-gold);
             font-size: 17px;
             margin: 14px 0;
         }
@@ -67,7 +71,7 @@
             font-family: DejaVu Serif, serif;
             font-size: 39px;
             font-weight: bold;
-            color: #245c32;
+            color: var(--caac-dark);
             letter-spacing: 2px;
             margin-top: 8px;
         }
@@ -83,14 +87,14 @@
             font-family: DejaVu Serif, serif;
             font-size: 30px;
             font-weight: bold;
-            color: #245c32;
+            color: var(--caac-dark);
             margin-top: 15px;
             margin-bottom: 7px;
         }
 
         .recipient-line {
             width: 65%;
-            border-top: 1px solid #c5a64b;
+            border-top: 1px solid var(--caac-gold);
             margin: 0 auto;
         }
 
@@ -106,7 +110,7 @@
             font-family: DejaVu Serif, serif;
             font-size: 21px;
             font-weight: bold;
-            color: #245c32;
+            color: var(--caac-dark);
             margin: 13px auto;
         }
 
@@ -143,7 +147,7 @@
         .signatory {
             font-size: 11px;
             font-weight: bold;
-            color: #245c32;
+            color: var(--caac-dark);
         }
 
         .position {
@@ -154,7 +158,7 @@
 
         .certificate-number {
             position: absolute;
-            bottom: 7px;
+            /* bottom: 7px; */
             left: 0;
             right: 0;
             font-size: 9px;
@@ -163,7 +167,7 @@
         }
 
         .gold {
-            color: #b39336;
+            color: var(--caac-gold);
         }
 
     </style>

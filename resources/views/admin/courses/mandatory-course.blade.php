@@ -126,323 +126,371 @@
                     <div class="row g-4">
                 @endif
 
-                <div class="col-xl-4 col-md-6">
-
+                <div class="col-xl-12 col-md-12">
                     <div class="card border-0 shadow-sm h-100 overflow-hidden">
+                        <div class="row g-0 align-item-strech">
+                            <div class="col-md-4 d-flex align-items-stretch">
+                            {{-- COURSE IMAGE --}}
+                            @if($course->course_image)
 
-                        {{-- COURSE IMAGE --}}
-                        @if($course->course_image)
+                                <img src="{{ asset('storage/' . $course->course_image) }}"
+                                    alt="{{ $course->course_name }}"
+                                    class="card-img-top"
+                                    style="width: 100%; height: 100%; min-height: 190px; object-fit: cover; display: block;">
 
-                            <img src="{{ asset('storage/' . $course->course_image) }}"
-                                 alt="{{ $course->course_name }}"
-                                 class="card-img-top"
-                                 style="height: 190px; object-fit: cover;">
+                            @else
 
-                        @else
+                                <div class="bg-light d-flex align-items-center justify-content-center w-100"
+                                    style="min-height: 190px;">
 
-                            <div class="bg-light d-flex align-items-center justify-content-center"
-                                 style="height: 190px;">
+                                    <div class="text-center text-muted">
+                                        <i class="bi bi-image fs-1"></i>
+                                        <p class="small mb-0">No course image</p>
+                                    </div>
 
-                                <div class="text-center text-muted">
-                                    <i class="bi bi-image fs-1"></i>
-                                    <p class="small mb-0">No course image</p>
                                 </div>
 
-                            </div>
+                            @endif
+                        </div>
 
-                        @endif
+                            <div class="col-md-8">
 
-                        {{-- COURSE DETAILS --}}
-                        <div class="card-body d-flex flex-column p-4">
+                                {{-- COURSE DETAILS --}}
+                                <div class="card-body d-flex flex-column p-4">
 
-                            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
 
-                                <span class="badge bg-primary">
-                                    {{ $course->course_code }}
-                                </span>
+                                        <!-- <span class="badge bg-primary">
+                                            {{ $course->course_code }}
+                                        </span>
 
-                                <span class="badge bg-success">
-                                    Mandatory
-                                </span>
+                                        <span class="badge bg-success">
+                                            Mandatory
+                                        </span> -->
 
-                            </div>
+                                        <small class="text-muted">
+                                            <i class="bi bi-book me-1"></i>
+                                            {{ $course->course_version }}
+                                        </small>
 
-                            <h5 class="fw-bold mb-2">
-                                {{ $course->course_name }}
-                            </h5>
+                                        <small class="fw-semibold">
+                                            @if($course->course_amount > 0)
+                                                ₱{{ number_format($course->course_amount, 2) }}
+                                            @else
+                                                Free
+                                            @endif
+                                        </small>
 
-                            <p class="text-muted small mb-3">
+                                    </div>
 
-                                {{ Str::limit($course->course_description, 110) }}
+                                    <h5 class="fw-bold mb-2">
+                                        {{ $course->course_name }}
+                                    </h5>
 
-                            </p>
+                                    <p class="text-muted small mb-3">
 
-                            {{-- PAYMENT STATUS --}}
-                            <div class="mb-3">
+                                        {{ Str::limit($course->course_description, 110) }}
 
-                                <small class="text-muted d-block mb-1">
-                                    Payment Status
-                                </small>
+                                    </p>
 
-                                @if($course->course_amount <= 0)
+                                    {{-- PAYMENT STATUS --}}
+                                    <div class="mb-3">
+                                    @if($schedule)
+                                           
+                                    @elseif(!$schedule)
+                                        <small class="text-muted d-block mb-1">
+                                            Payment Status
+                                        </small>
 
-                                    <span class="badge bg-info text-dark">
-                                        <i class="bi bi-check-circle me-1"></i>
-                                        No Payment Required
-                                    </span>
+                                            @if($course->course_amount <= 0)
 
-                                @elseif(!$payment)
+                                                <span class="badge bg-info text-dark">
+                                                    <i class="bi bi-check-circle me-1"></i>
+                                                    No Payment Required
+                                                </span>
 
-                                    <span class="badge bg-secondary">
-                                        <i class="bi bi-hourglass me-1"></i>
-                                        Not Yet Enrolled
-                                    </span>
+                                            @elseif(!$payment)
 
-                                @elseif($payment->payment_status === 'pending')
+                                                <span class="badge bg-secondary">
+                                                    <i class="bi bi-hourglass me-1"></i>
+                                                    Not Yet Enrolled
+                                                </span>
 
-                                    <span class="badge bg-warning text-dark">
-                                        <i class="bi bi-clock-history me-1"></i>
-                                        Payment Submitted
-                                    </span>
-                                
-                                @elseif($payment->payment_status === 'resubmitted')
+                                            @elseif($payment->payment_status === 'submitted')
 
-                                    <span class="badge bg-info text-dark">
-                                        <i class="bi bi-clock-history me-1"></i>
-                                        Payment Resubmitted
-                                    </span>
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="bi bi-clock-history me-1"></i>
+                                                    Payment Submitted
+                                                </span>
+                                            
+                                            @elseif($payment->payment_status === 'resubmitted')
 
-                                @elseif($payment->payment_status === 'verified')
+                                                <span class="badge bg-info text-dark">
+                                                    <i class="bi bi-clock-history me-1"></i>
+                                                    Payment Resubmitted
+                                                </span>
 
-                                    <span class="badge bg-success">
-                                        <i class="bi bi-check-circle-fill me-1"></i>
-                                        Payment Verified
-                                    </span>
+                                            @elseif($payment->payment_status === 'verified')
 
-                                @elseif($payment->payment_status === 'returned')
+                                                <span class="badge bg-success">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>
+                                                    Payment Verified
+                                                </span>
 
-                                    <span class="badge bg-warning text-dark">
-                                        <i class="bi bi-arrow-return-left me-1"></i>
-                                        Returned - Action Required
-                                    </span>
+                                            @elseif($payment->payment_status === 'returned')
 
-                                @elseif($payment->payment_status === 'rejected')
+                                                <span class="badge bg-warning text-dark">
+                                                    <i class="bi bi-arrow-return-left me-1"></i>
+                                                    Returned - Action Required
+                                                </span>
 
-                                    <span class="badge bg-danger">
-                                        <i class="bi bi-x-circle-fill me-1"></i>
-                                        Payment Rejected
-                                    </span>
+                                            @elseif($payment->payment_status === 'rejected')
 
-                                @endif
-
-                            </div>
-       
-                            {{-- WEBINAR SCHEDULE --}}
-                            <div class="mb-3">
-
-                                <small class="text-muted d-block mb-2">
-                                    <i class="bi bi-camera-video me-1"></i>
-                                    Webinar Schedule
-                                </small>
-
-                                @if($schedule)
-
-                                    @php
-                                        $isScheduledToday = $schedule->webinar_date &&
-                                            \Carbon\Carbon::parse($schedule->webinar_date, 'Asia/Manila')->toDateString()
-                                            === now('Asia/Manila')->toDateString();
-                                    @endphp
-
-                                    <div class="p-3 rounded border border-success bg-light">
-
-                                        <div class="d-flex align-items-center mb-2">
-                                            <span class="badge bg-success">
-                                                <i class="bi bi-check-circle-fill me-1"></i>
-                                                Scheduled
-                                            </span>
-                                        </div>
-
-                                        <div class="small mb-3">
-
-                                            <div class="mb-2">
-                                                <i class="bi bi-calendar-event text-success me-2"></i>
-                                                <strong>Date:</strong>
-                                                {{ \Carbon\Carbon::parse($schedule->webinar_date)->format('F d, Y') }}
-                                            </div>
-
-                                            <div class="mb-2">
-                                                <i class="bi bi-clock text-success me-2"></i>
-                                                <strong>Time:</strong>
-                                                {{ \Carbon\Carbon::parse($schedule->start_time)->format('h:i A') }}
-                                                -
-                                                {{ \Carbon\Carbon::parse($schedule->end_time)->format('h:i A') }}
-                                            </div>
-
-                                        </div>
-
-                                        @if($isScheduledToday)
-                                            {{-- JOIN WEBINAR --}}
-                                            @if($latestAttempt?->result !== 'Passed')
-
-                                                @if(
-                                                    $latestAttempt?->result !== 'Passed' &&
-                                                    $userCourse->enrollment_status !== 'completed'
-                                                )
-
-                                                    @if($schedule->webinar_link)
-
-                                                        <a href="{{ $schedule->webinar_link }}"
-                                                            target="_blank"
-                                                            rel="noopener noreferrer"
-                                                            class="btn btn-primary btn-sm w-100 mb-2">
-
-                                                            <i class="bi bi-camera-video me-1"></i>
-                                                            Join Webinar
-
-                                                        </a>
-
-                                                    @endif
-
-                                                @endif
+                                                <span class="badge bg-danger">
+                                                    <i class="bi bi-x-circle-fill me-1"></i>
+                                                    Payment Rejected
+                                                </span>
 
                                             @endif
+                                      
+                                    @endif
+                                    </div>
+                                    
 
-                                            @if($userCourse?->enrollment_status === 'completed')
-                                                <button class="btn btn-outline-success btn-sm w-100 mb-2" disabled>
-                                                    <i class="bi bi-check-circle-fill"></i>
-                                                    <strong>Coursed Completed!</strong>
-                                                </button>
-                                            @endif
+                                    {{-- COURSE COMPLETION / WEBINAR SCHEDULE --}}
+                                    <div class="mb-3">
 
-                                            {{-- COURSE ASSESSMENT --}}
-                                            @if($userCourse->enrollment_status !== 'completed')
+                                        @if($userCourse?->enrollment_status === 'completed')
 
-                                                @if(!$course->has_assessment)
+                                            {{-- COURSE COMPLETED --}}
+                                            <div class="p-3 rounded border border-success bg-light text-center">
+                                                <!-- <span class="badge bg-success mb-2">
+                                                    <i class="bi bi-check-circle-fill me-1"></i>
+                                                    Completed
+                                                </span> -->
 
-                                                    <div class="alert alert-info small text-center py-1 px-2 mb-1">
-                                                        <i class="bi bi-info-circle me-1"></i>
-                                                        No assessment is required for this course.
+                                                <div class="text-success fw-bold">
+                                                    <i class="bi bi-mortarboard-fill me-1"></i>
+                                                    Course Completed!
+                                                </div>
+
+                                                <small class="text-muted">
+                                                    You have successfully completed this course.
+                                                </small>
+                                            </div>
+
+                                        @else
+
+                                            {{-- WEBINAR SCHEDULE --}}
+                                            <small class="text-muted d-block mb-2">
+                                                <i class="bi bi-camera-video me-1"></i>
+                                                Webinar Schedule
+                                            </small>
+
+                                            @if($schedule)
+
+                                                @php
+                                                    $isScheduledToday = $schedule->webinar_date &&
+                                                        \Carbon\Carbon::parse($schedule->webinar_date, 'Asia/Manila')->toDateString()
+                                                        === now('Asia/Manila')->toDateString();
+                                                @endphp
+
+                                                <div class="p-3 rounded border border-success bg-light">
+
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <span class="badge bg-success">
+                                                            <i class="bi bi-check-circle-fill me-1"></i>
+                                                            Scheduled
+                                                        </span>
                                                     </div>
 
-                                                @elseif($schedule->assessment_enabled)
+                                                    <div class="small mb-3">
 
-                                                    @if($latestAttempt && $latestAttempt->result === 'Passed')
+                                                        <div class="mb-2">
+                                                            <i class="bi bi-calendar-event text-success me-2"></i>
+                                                            <strong>Date:</strong>
+                                                            {{ \Carbon\Carbon::parse($schedule->webinar_date)->format('F d, Y') }}
+                                                        </div>
 
-                                                        <button class="btn btn-outline-success btn-sm w-100 mb-2" disabled>
-                                                            <i class="bi bi-check-circle-fill"></i>
-                                                            <strong>Assessment Passed!</strong>
-                                                        </button>
+                                                        <div class="mb-2">
+                                                            <i class="bi bi-clock text-success me-2"></i>
+                                                            <strong>Time:</strong>
+                                                            {{ \Carbon\Carbon::parse($schedule->start_time)->format('h:i A') }}
+                                                            -
+                                                            {{ \Carbon\Carbon::parse($schedule->end_time)->format('h:i A') }}
+                                                        </div>
 
-                                                        <a href="{{ route('user.assessments.index', $userCourse->course_id) }}"
-                                                        class="btn btn-outline-success btn-sm w-100 mb-2">
-                                                            <i class="bi bi-clock-history me-1"></i>
-                                                            View Assessment
-                                                        </a>
+                                                    </div>
 
-                                                    @elseif($latestAttempt && $latestAttempt->result === 'Failed')
+                                                    @if($isScheduledToday)
 
-                                                        <button class="btn btn-outline-danger btn-sm w-100 mb-2" disabled>
-                                                            <i class="bi bi-x-circle-fill"></i>
-                                                            <strong>Assessment Failed</strong>
-                                                        </button>
+                                                        {{-- JOIN WEBINAR --}}
+                                                        @if($latestAttempt?->result !== 'Passed')
 
-                                                        <a href="{{ route('user.assessments.index', $course->course_id) }}"
-                                                        class="btn btn-outline-warning btn-sm w-100 mb-2">
-                                                            <i class="bi bi-arrow-repeat me-1"></i>
-                                                            Retake Assessment
-                                                        </a>
+                                                            @if($schedule->webinar_link)
+
+                                                                <a href="{{ $schedule->webinar_link }}"
+                                                                    target="_blank"
+                                                                    rel="noopener noreferrer"
+                                                                    class="btn btn-primary btn-sm w-100 mb-2">
+
+                                                                    <i class="bi bi-camera-video me-1"></i>
+                                                                    Join Webinar
+
+                                                                </a>
+
+                                                            @endif
+
+                                                        @endif
+
+                                                        {{-- COURSE ASSESSMENT --}}
+                                                        @if(!$course->has_assessment)
+
+                                                            <div class="alert alert-info small text-center py-1 px-2 mb-1">
+                                                                <i class="bi bi-info-circle me-1"></i>
+                                                                No assessment is required for this course.
+                                                            </div>
+
+                                                        @elseif($schedule->assessment_enabled)
+
+                                                            @if($latestAttempt && $latestAttempt->result === 'Passed')
+
+                                                                <button class="btn btn-outline-success btn-sm w-100 mb-2" disabled>
+                                                                    <i class="bi bi-check-circle-fill"></i>
+                                                                    <strong>Assessment Passed!</strong>
+                                                                </button>
+
+                                                                <a href="{{ route('user.assessments.index', $userCourse->course_id) }}"
+                                                                    class="btn btn-outline-success btn-sm w-100 mb-2">
+                                                                    <i class="bi bi-clock-history me-1"></i>
+                                                                    View Assessment
+                                                                </a>
+
+                                                            @elseif($latestAttempt && $latestAttempt->result === 'Failed')
+
+                                                                <button class="btn btn-outline-danger btn-sm w-100 mb-2" disabled>
+                                                                    <i class="bi bi-x-circle-fill"></i>
+                                                                    <strong>Assessment Failed</strong>
+                                                                </button>
+
+                                                                <a href="{{ route('user.assessments.index', $course->course_id) }}"
+                                                                    class="btn btn-outline-warning btn-sm w-100 mb-2">
+                                                                    <i class="bi bi-arrow-repeat me-1"></i>
+                                                                    Retake Assessment
+                                                                </a>
+
+                                                            @else
+
+                                                                <a href="{{ route('user.assessments.index', $course->course_id) }}"
+                                                                    class="btn btn-success btn-sm w-100">
+                                                                    <i class="bi bi-clipboard-check me-1"></i>
+                                                                    Take Course Assessment
+                                                                </a>
+
+                                                            @endif
+
+                                                        @else
+
+                                                            <button class="btn btn-outline-secondary btn-sm w-100" disabled>
+                                                                <i class="bi bi-lock me-1"></i>
+                                                                Assessment Not Yet Available
+                                                            </button>
+
+                                                        @endif
 
                                                     @else
 
-                                                        <a href="{{ route('user.assessments.index', $course->course_id) }}"
-                                                        class="btn btn-success btn-sm w-100">
-                                                            <i class="bi bi-clipboard-check me-1"></i>
-                                                            Take Course Assessment
-                                                        </a>
+                                                        @if(\Carbon\Carbon::parse($schedule->webinar_date)->isFuture())
+
+                                                            <div class="alert alert-info small mb-0">
+                                                                <i class="bi bi-info-circle me-1"></i>
+                                                                Your webinar and course assessment will be available on your scheduled date.
+                                                            </div>
+
+                                                        @elseif($latestAttempt && $latestAttempt->result === 'Passed')
+
+                                                            <button class="btn btn-outline-success btn-sm w-100 mb-2" disabled>
+                                                                <i class="bi bi-check-circle-fill"></i>
+                                                                <strong>Assessment Passed!</strong>
+                                                            </button>
+
+                                                            <a href="{{ route('user.assessments.index', $userCourse->course_id) }}"
+                                                                class="btn btn-outline-success btn-sm w-100 mb-2">
+                                                                <i class="bi bi-clock-history me-1"></i>
+                                                                View Assessment
+                                                            </a>
+
+                                                        @else
+
+                                                            <div class="alert alert-info small mb-0">
+                                                                <i class="bi bi-info-circle me-1"></i>
+                                                                Your scheduled webinar date has passed.
+                                                            </div>
+
+                                                        @endif
 
                                                     @endif
 
-                                                @else
+                                                </div>
 
-                                                    <button class="btn btn-outline-secondary btn-sm w-100" disabled>
-                                                        <i class="bi bi-lock me-1"></i>
-                                                        Assessment Not Yet Available
-                                                    </button>
+                                            @else
 
-                                                @endif
+                                                {{-- NOT YET SCHEDULED --}}
+                                                <div class="p-3 rounded border bg-light">
+
+                                                    <span class="badge bg-secondary mb-2">
+                                                        <i class="bi bi-hourglass-split me-1"></i>
+                                                        Not Yet Scheduled
+                                                    </span>
+
+                                                    <p class="text-muted small mb-0">
+                                                        Your webinar schedule has not yet been assigned.
+                                                        Please check again later.
+                                                    </p>
+
+                                                </div>
 
                                             @endif
 
-                                        @else
+                                        @endif
 
-                                            <div class="alert alert-info small mb-0">
-                                                <i class="bi bi-info-circle me-1"></i>
 
-                                                @if(\Carbon\Carbon::parse($schedule->webinar_date)->isFuture())
-                                                    Your webinar and course assessment will be available on your scheduled date.
+                                    </div>
+
+                                    <div class="mt-auto">
+
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+
+                                            <!-- <small class="text-muted">
+                                                <i class="bi bi-book me-1"></i>
+                                                {{ $course->course_version }}
+                                            </small>
+
+                                            <small class="fw-semibold">
+                                                @if($course->course_amount > 0)
+                                                    ₱{{ number_format($course->course_amount, 2) }}
                                                 @else
-                                                    Your scheduled webinar date has passed.
+                                                    Free
                                                 @endif
-                                            </div>
+                                            </small> -->
 
-                                        @endif
+                                        </div>
 
-                                    </div>
 
-                                @else
+                                        <a href="{{ route('user.courses.view', $course->course_id) }}"
+                                        class="btn btn-primary w-100">
 
-                                    <div class="p-3 rounded border bg-light">
+                                            <i class="bi bi-eye me-1"></i>
+                                            View Course
 
-                                        <span class="badge bg-secondary mb-2">
-                                            <i class="bi bi-hourglass-split me-1"></i>
-                                            Not Yet Scheduled
-                                        </span>
-
-                                        <p class="text-muted small mb-0">
-                                            Your webinar schedule has not yet been assigned.
-                                            Please check again later.
-                                        </p>
+                                        </a>
 
                                     </div>
-
-                                @endif
-
-                            </div>
-
-                            <div class="mt-auto">
-
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-
-                                    <small class="text-muted">
-                                        <i class="bi bi-book me-1"></i>
-                                        Version {{ $course->course_version }}
-                                    </small>
-
-                                    <small class="fw-semibold">
-                                        @if($course->course_amount > 0)
-                                            ₱{{ number_format($course->course_amount, 2) }}
-                                        @else
-                                            Free
-                                        @endif
-                                    </small>
 
                                 </div>
-
-
-                                <a href="{{ route('user.courses.view', $course->course_id) }}"
-                                   class="btn btn-primary w-100">
-
-                                    <i class="bi bi-eye me-1"></i>
-                                    View Course
-
-                                </a>
-
                             </div>
-
                         </div>
-
                     </div>
-
                 </div>
 
                 @if($loop->last)

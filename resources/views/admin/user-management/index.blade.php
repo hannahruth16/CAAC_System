@@ -163,7 +163,7 @@
                                         </button>
 
                                         <button type="button"
-                                                class="btn btn-primary"
+                                                class="btn btn-sm btn-primary"
                                                 title="Edit User"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#editAccountModal"
