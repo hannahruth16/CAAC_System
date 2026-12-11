@@ -200,128 +200,158 @@ public function index()
             );
     }
 
-    // Display the list of verified enrollments.
-    public function listVerifiedEnrollments(Request $request)
-    {
-        $statuses = [
-            'Not Yet Scheduled',
-            'Scheduled',
-            // 'All',
-        ];
+// Display the list of verified enrollments.
+public function listVerifiedEnrollments(Request $request)
+{
+    $statuses = [
+        'Not Yet Scheduled',
+        'Scheduled',
+        'Completed Courses',
+    ];
 
-        $status = $request->get('status', 'Not Yet Scheduled');
+    $status = $request->get('status', 'Not Yet Scheduled');
 
-        if (!in_array($status, $statuses)) {
-            $status = 'All';
-        }
+    if (!in_array($status, $statuses)) {
+        $status = 'Not Yet Scheduled';
+    }
 
-        // BASE QUERY: VERIFIED PAYMENTS ONLY
-        $baseQuery = UserCourse::whereHas('latestPayment', function ($paymentQuery) {
-            $paymentQuery->whereRaw(
-                'LOWER(payment_status) = ?',
-                ['verified']
+    // BASE QUERY: VERIFIED PAYMENTS ONLY
+    $baseQuery = UserCourse::whereHas('latestPayment', function ($paymentQuery) {
+        $paymentQuery->whereRaw(
+            'LOWER(payment_status) = ?',
+            ['verified']
+        );
+    });
+
+    // STATUS COUNTS
+    $statusCounts = [];
+
+    foreach ($statuses as $tab) {
+
+        $countQuery = clone $baseQuery;
+
+        if ($tab === 'Completed Courses') {
+
+            $countQuery->whereRaw(
+                'LOWER(enrollment_status) = ?',
+                ['completed']
             );
-        });
 
-        // STATUS COUNTS
-        $statusCounts = [];
+        } else {
 
-        foreach ($statuses as $tab) {
-
-            $countQuery = clone $baseQuery;
+            // Exclude completed enrollments from schedule tabs.
+            $countQuery->where(function ($q) {
+                $q->whereNull('enrollment_status')
+                  ->orWhereRaw(
+                      'LOWER(enrollment_status) != ?',
+                      ['completed']
+                  );
+            });
 
             if ($tab === 'Scheduled') {
                 $countQuery->whereHas('latestSchedule');
             } elseif ($tab === 'Not Yet Scheduled') {
                 $countQuery->whereDoesntHave('latestSchedule');
             }
-
-            $statusCounts[$tab] = $countQuery->count();
         }
 
-        // ENROLLMENT RECORDS
-        $query = UserCourse::with([
-            'user.registration',
-            'course',
-            'latestPayment',
-            'latestSchedule',
-        ])
-        ->whereHas('latestPayment', function ($paymentQuery) {
-            $paymentQuery->whereRaw(
-                'LOWER(payment_status) = ?',
-                ['verified']
-            );
+        $statusCounts[$tab] = $countQuery->count();
+    }
+
+    // ENROLLMENT RECORDS
+    $query = UserCourse::with([
+        'user.registration',
+        'course',
+        'latestPayment',
+        'latestSchedule',
+    ])
+    ->whereHas('latestPayment', function ($paymentQuery) {
+        $paymentQuery->whereRaw(
+            'LOWER(payment_status) = ?',
+            ['verified']
+        );
+    });
+
+    // FILTER BY STATUS
+    if ($status === 'Completed Courses') {
+
+        $query->whereRaw(
+            'LOWER(enrollment_status) = ?',
+            ['completed']
+        );
+
+    } else {
+
+        // Exclude completed courses from both schedule tabs.
+        $query->where(function ($q) {
+            $q->whereNull('enrollment_status')
+              ->orWhereRaw(
+                  'LOWER(enrollment_status) != ?',
+                  ['completed']
+              );
         });
 
-        // FILTER BY SCHEDULE STATUS
         if ($status === 'Scheduled') {
             $query->whereHas('latestSchedule');
         } elseif ($status === 'Not Yet Scheduled') {
             $query->whereDoesntHave('latestSchedule');
         }
+    }
 
-        // SEARCH MEMBER NAME, EMAIL, OR COURSE
-        $search = $request->input('search', '');
+    // SEARCH MEMBER NAME, EMAIL, OR COURSE
+    $search = $request->input('search', '');
 
-        if ($search) {
+    if ($search) {
 
-            $search = $request->input('search');
+        $query->where(function ($q) use ($search) {
 
-            $query->where(function ($q) use ($search) {
+            $q->whereHas('user', function ($userQuery) use ($search) {
 
-                $q->whereHas('user', function ($userQuery) use ($search) {
+                $userQuery->where('email', 'LIKE', "%{$search}%")
 
-                    $userQuery->where('email', 'LIKE', "%{$search}%")
+                    ->orWhereHas('registration', function ($registrationQuery) use ($search) {
 
-                        ->orWhereHas('registration', function ($registrationQuery) use ($search) {
+                        $registrationQuery->where(function ($r) use ($search) {
 
-                            $registrationQuery->where(function ($r) use ($search) {
-
-                                $r->where('first_name', 'LIKE', "%{$search}%")
-                                    ->orWhere('middle_name', 'LIKE', "%{$search}%")
-                                    ->orWhere('family_name', 'LIKE', "%{$search}%")
-                                    ->orWhere('suffix', 'LIKE', "%{$search}%");
-
-                            });
+                            $r->where('first_name', 'LIKE', "%{$search}%")
+                                ->orWhere('middle_name', 'LIKE', "%{$search}%")
+                                ->orWhere('family_name', 'LIKE', "%{$search}%")
+                                ->orWhere('suffix', 'LIKE', "%{$search}%");
 
                         });
 
-                })
+                    });
 
-                // Search user email
-                ->orWhereHas('user', function ($userQuery) use ($search) {
-                    $userQuery->where('email', 'LIKE', "%{$search}%");
+            })
 
-                })
+            ->orWhereHas('course', function ($courseQuery) use ($search) {
 
-                // Search course name
-                ->orWhereHas('course', function ($courseQuery) use ($search) {
-
-                    $courseQuery->where('course_name', 'LIKE', "%{$search}%");
-
-                });
+                $courseQuery->where('course_name', 'LIKE', "%{$search}%");
 
             });
-        }
 
-        $totalVerified = (clone $baseQuery)->count();
-
-        $userCourses = $query
-            ->latest('created_at')
-            ->paginate(10)
-            ->withQueryString();
-
-        return view(
-            'admin.trainingCommittee.list-verified-enrollments',
-            compact(
-                'userCourses',
-                'totalVerified',
-                'search',
-                'statuses',
-                'status',
-                'statusCounts'
-            )
-        );
+        });
     }
+
+    $totalVerified = (clone $baseQuery)->count();
+
+    $userCourses = $query
+        ->latest('created_at')
+        ->paginate(10)
+        ->withQueryString();
+
+    return view(
+        'admin.trainingCommittee.list-verified-enrollments',
+        compact(
+            'userCourses',
+            'totalVerified',
+            'search',
+            'statuses',
+            'status',
+            'statusCounts'
+        )
+    );
+}
+
 
 }

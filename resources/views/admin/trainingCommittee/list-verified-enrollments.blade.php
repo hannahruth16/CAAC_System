@@ -254,10 +254,17 @@
                                 {{-- ACTION --}}
                                 <td class="text-center">
 
-                                    @if($schedule)
+                                    @if(strtolower($userCourse->enrollment_status ?? '') === 'completed')
+
+                                        <span class="badge bg-success">
+                                            <i class="bi bi-check-circle-fill me-1"></i>
+                                            Completed
+                                        </span>
+
+                                    @elseif($schedule)
 
                                         <a href="{{ route('trainingCommittee.edit', $userCourse->id) }}"
-                                           class="btn btn-sm btn-outline-success px-3">
+                                        class="btn btn-sm btn-outline-success px-3">
 
                                             <i class="bi bi-pencil-square me-1"></i>
                                             Edit Schedule
@@ -267,7 +274,7 @@
                                     @else
 
                                         <a href="{{ route('trainingCommittee.assign', $userCourse->id) }}"
-                                           class="btn btn-sm btn-success px-3">
+                                        class="btn btn-sm btn-success px-3">
 
                                             <i class="bi bi-calendar-plus me-1"></i>
                                             Assign Schedule
@@ -277,6 +284,7 @@
                                     @endif
 
                                 </td>
+
 
                             </tr>
 

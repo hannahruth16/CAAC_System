@@ -9,7 +9,7 @@
     {{-- HEADER --}}
     <div class="mb-4">
         <h2 class="heading">
-            Payment Management
+            Course Payment Management
         </h2>
 
         <p class="text-muted">

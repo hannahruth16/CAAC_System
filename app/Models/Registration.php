@@ -77,4 +77,9 @@ class Registration extends Model
     {
         return $this->hasMany(RegistrationReview::class, 'registration_id', 'registration_id');
     }
+
+    public function shareSubscriptions(): HasMany
+    {
+        return $this->hasMany(ShareSubscription::class, 'registration_id', 'registration_id');
+    }
 }

@@ -100,4 +100,9 @@ class User extends Authenticatable
     {
         return $this->hasMany(AssessmentAttempt::class, 'user_id', 'user_id');
     }
+
+    public function shareSubscriptions(): HasMany
+    {
+        return $this->hasMany(ShareSubscription::class, 'user_id', 'user_id');
+    }
 }

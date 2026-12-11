@@ -44,7 +44,7 @@ class TreasurerPaymentController extends Controller
 
         $totalReturned = Payment::where('payment_status', 'returned')->count();
 
-        // $totalRejected = Payment::where('payment_status', 'rejected')->count();
+        $totalRejected = Payment::where('payment_status', 'rejected')->count();
 
         return view('admin.treasurer.dashboard', compact(
             'payments',
@@ -52,7 +52,7 @@ class TreasurerPaymentController extends Controller
             'totalResubmitted',
             'totalApproved',
             'totalReturned',
-            // 'totalRejected',
+            'totalRejected',
         ));
     }
 
@@ -102,17 +102,17 @@ class TreasurerPaymentController extends Controller
             : 'Applicant';
 
         // Payment status
-        $status = strtolower($payment->payment_status ?? 'pending');
+        $status = strtolower($payment->payment_status ?? 'submitted');
 
         $statusClasses = [
-            'pending' => 'bg-warning text-dark',
+            'submitted' => 'bg-warning text-dark',
             'verified' => 'bg-success',
             'returned' => 'bg-info text-dark',
             'rejected' => 'bg-danger',
         ];
 
         $statusLabels = [
-            'pending' => 'For Verification',
+            'submitted' => 'For Verification',
             'resubmitted' => 'Resubmitted',
             'verified' => 'Verified',
             'returned' => 'Returned',
@@ -292,8 +292,9 @@ class TreasurerPaymentController extends Controller
         $statuses = [
             'Submitted',
             'Resubmitted',
-            'Verified',
             'Returned',
+            'Verified',
+            'Rejected',
             // 'All',
         ];
 

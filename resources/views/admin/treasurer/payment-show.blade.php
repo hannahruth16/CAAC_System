@@ -129,6 +129,13 @@
                         </div>
 
                         <div class="col-md-6">
+                            <small class="text-muted">Registration Number</small>
+                            <div class="fw-semibold">
+                                {{ $registration?->registration_no ?? 'N/A' }}
+                            </div>
+                        </div>
+
+                        <!-- <div class="col-md-6">
                             <small class="text-muted">Registration Status</small>
 
                             <div>
@@ -136,7 +143,7 @@
                                     {{ $registrationStatus }}
                                 </span>
                             </div>
-                        </div>
+                        </div> -->
 
                         <div class="col-md-6">
                             <small class="text-muted">Membership Classification</small>
@@ -554,7 +561,7 @@
                                             minlength="5"
                                             maxlength="1000"
                                             placeholder="Explain what needs to be corrected..."
-                                            required>{{ old('remarks') }}</textarea>
+                                            required>{{ old('admin_remarks') }}</textarea>
 
                                     <small class="text-muted">
                                         Minimum 5 characters. Maximum 1,000 characters.

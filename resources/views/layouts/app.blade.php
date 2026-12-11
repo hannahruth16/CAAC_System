@@ -50,10 +50,8 @@
 
     </nav>
 
-
     {{-- SIDEBAR OVERLAY --}}
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
-
 
     {{-- SIDEBAR --}}
     <aside class="sidebar" id="sidebar">
@@ -109,7 +107,7 @@
             {{-- ADMINISTRATOR MENUS --}}
             @if (Auth::check() && in_array(Auth::user()->role_id, [6, 4, 3]))
 
-                <div class="menu-label mt-3">
+                <div class="menu-label">
                     Administration
                 </div>
 
@@ -186,6 +184,15 @@
 
                 </div>
 
+                <a href="{{ route('user.user-share-subscriptions') }}"
+                   class="nav-link {{ request()->routeIs('user.share-subscription.index') ? 'active' : '' }}"
+                   title="List of Payments">
+
+                    <i class="bi bi-cash-stack"></i>
+                    <span>Share Subscriptions</span>
+
+                </a>
+
 
                 {{-- MY PROFILE --}}
                 <a href=""
@@ -203,7 +210,7 @@
             {{-- COURSE MANAGEMENT --}}
             @if (Auth::check() && in_array(Auth::user()->role_id, [6, 8]))
 
-                <div class="menu-label mt-3">
+                <div class="menu-label">
                     Learning Management
                 </div>
 
@@ -255,22 +262,6 @@
 
             @endif
 
-
-
-            {{-- TREASURER MENU --}}
-            @if (Auth::check() && in_array(Auth::user()->role_id, [6, 7]))
-
-                <a href="{{ route('treasurer.list-of-payment') }}"
-                   class="nav-link {{ request()->routeIs('treasurer.list-of-payment') ? 'active' : '' }}"
-                   title="List of Payments">
-
-                    <i class="bi bi-cash-stack"></i>
-                    <span>List of Payments</span>
-
-                </a>
-
-            @endif
-
             @if(Auth::check() && in_array(Auth::user()->role_id, [6, 8]))
 
                 <a href="{{ route('trainingCommittee.list-verified-enrollments') }}"
@@ -279,6 +270,34 @@
 
                     <i class="bi bi-people me-2"></i>
                     <span>Verified Enrollments</span>
+
+                </a>
+
+            @endif
+
+
+            {{-- TREASURER/PAYMENT MENU --}}
+            @if (Auth::check() && in_array(Auth::user()->role_id, [6, 7]))
+
+                <div class="menu-label">
+                    Payments
+                </div>
+
+                <a href="{{ route('treasurer.list-of-payment') }}"
+                   class="nav-link {{ request()->routeIs('treasurer.list-of-payment') ? 'active' : '' }}"
+                   title="List of Payments">
+
+                    <i class="bi bi-cash-stack"></i>
+                    <span>Course Payments</span>
+
+                </a>
+
+                <a href="{{ route('treasurer.share-subscriptions.list-of-share-subscriptions') }}"
+                    class="nav-link {{ request()->routeIs('treasurer.share-subscriptions.list-of-share-subscriptions') ? 'active' : '' }}"
+                    title="List of Share Subscriptions">
+
+                    <i class="bi bi-cash-stack"></i>
+                    <span>Share Subscriptions</span>
 
                 </a>
 

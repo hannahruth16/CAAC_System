@@ -13,6 +13,8 @@ use App\Http\Controllers\Admin\AssessmentController;
 use App\Http\Controllers\TrainingCommittee\TrainingCommitteeController;
 use App\Http\Controllers\Admin\AssessmentQuestionController;
 use App\Http\Controllers\User\AssessmentTakingController;
+use App\Http\Controllers\User\ShareSubscriptionController;
+use App\Http\Controllers\Admin\AdminShareSubscriptionController;
 
 
 // Landing Page
@@ -201,6 +203,23 @@ Route::middleware(['auth'])
         Route::get('/courses/{courseId}/assessment-history', [AssessmentTakingController::class, 'history'])
             ->name('assessments.history');
 
+        Route::get('/share-subscriptions', [ShareSubscriptionController::class, 'index'])
+        ->name('user-share-subscriptions');
+
+        Route::get('/share-subscription/create', [ShareSubscriptionController::class, 'create'])
+            ->name('share-subscription.create');
+
+        Route::post('/share-subscription', [ShareSubscriptionController::class, 'store'])
+            ->name('share-subscription.store');
+
+        // View Proof of Payment
+        Route::get('/share-subscription/{id}/proof', [ShareSubscriptionController::class, 'viewProof'])
+            ->name('share-subscription.proof');
+
+        // Download Proof of Payment
+        Route::get('/share-subscription/{id}/download', [ShareSubscriptionController::class, 'downloadProof'])
+            ->name('share-subscription.download');
+
     }); 
 
     //Returned Application Resubmission Routes
@@ -250,7 +269,35 @@ Route::middleware(['auth'])
 
         Route::get('/list-of-payment', [TreasurerPaymentController::class, 'paymentManagement'])
         ->name('list-of-payment');
-    });
+
+        Route::get('/list-of-share-subscriptions',
+            [AdminShareSubscriptionController::class, 'index']
+        )->name('share-subscriptions.list-of-share-subscriptions');
+
+        Route::get('/share-subscriptions/{id}',
+            [AdminShareSubscriptionController::class, 'show']
+        )->name('share-subscriptions.show');
+
+        Route::post('/share-subscriptions/{id}/approve',
+            [AdminShareSubscriptionController::class, 'approve']
+        )->name('share-subscriptions.approve');
+
+        Route::post('/share-subscriptions/{id}/reject',
+            [AdminShareSubscriptionController::class, 'reject']
+        )->name('share-subscriptions.reject');
+
+        Route::get('/share-subscriptions/{id}/proof',
+            [AdminShareSubscriptionController::class, 'viewProof']
+        )->name('share-subscriptions.proof');
+
+        Route::get('/share-subscriptions/{id}/download',
+            [AdminShareSubscriptionController::class, 'downloadProof']
+        )->name('share-subscriptions.download');
+
+        Route::post('/share-subscriptions/{id}/return', 
+            [AdminShareSubscriptionController::class, 'returnPayment']
+        )->name('share-subscriptions.return');
+            });
 
 Route::middleware(['auth'])
     ->prefix('trainingCommittee')
