@@ -259,7 +259,7 @@
                         Payment Status
                     </small>
 
-                    @if($payment->payment_status === 'pending')
+                    @if($payment->payment_status === 'submitted')
                         <span class="badge bg-warning text-dark">
                             Payment Submitted
                         </span>

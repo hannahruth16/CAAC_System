@@ -220,6 +220,20 @@ Route::middleware(['auth'])
         Route::get('/share-subscription/{id}/download', [ShareSubscriptionController::class, 'downloadProof'])
             ->name('share-subscription.download');
 
+        Route::get(
+            '/share-subscription/{id}',
+            [ShareSubscriptionController::class, 'show']
+        )->name('share-subscription.show');
+
+        Route::get(
+            '/share-subscription/{id}/edit',
+            [ShareSubscriptionController::class, 'edit']
+        )->name('share-subscription.edit');
+
+        Route::put('/share-subscriptions/{id}', 
+            [ShareSubscriptionController::class, 'update']
+        )->name('share-subscription.update');
+
     }); 
 
     //Returned Application Resubmission Routes

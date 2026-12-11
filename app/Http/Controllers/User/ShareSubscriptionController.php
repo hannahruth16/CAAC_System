@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\ShareSubscription;
+use App\Models\Registration;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -154,4 +155,107 @@ class ShareSubscriptionController extends Controller
             'share-subscription-proof-' . $payment->share_subscription_id
         );
     }
+
+    public function show($id)
+    {
+        $shareSubscription = ShareSubscription::where(
+            'share_subscription_id',
+            $id
+        )
+        ->where('user_id', auth()->id())
+        ->firstOrFail();
+
+        $user = auth()->user();
+
+        $registration = Registration::where(
+            'user_id',
+            $user->user_id
+        )->firstOrFail();
+
+        return view('user.view-share-subscriptions', compact(
+            'shareSubscription',
+            'user',
+            'registration'
+        ));
+    }
+
+    public function edit($id)
+    {
+        $shareSubscription = ShareSubscription::where(
+            'share_subscription_id',
+            $id
+        )
+        ->where('user_id', auth()->id())
+        ->where('status', 'returned')
+        ->firstOrFail();
+
+        $user = auth()->user();
+
+        $registration = Registration::where(
+            'user_id',
+            $user->user_id
+        )->firstOrFail();
+
+        return view(
+            'user.edit-share-subscriptions',
+            compact('shareSubscription', 'user', 'registration')
+        );
+    }
+
+    public function update(Request $request, $id)
+    {
+        // Retrieve the existing returned payment.
+        $shareSubscription = ShareSubscription::where(
+            'share_subscription_id',
+            $id
+        )
+        ->where('user_id', auth()->id())
+        ->where('status', 'Returned')
+        ->firstOrFail();
+
+        // Validate updated payment details.
+        $validated = $request->validate([
+            'declared_amount' => 'required|numeric|min:0.01|max:9999999999.99',
+            'payment_channel' => 'required|in:GCash,BDO,MariBank',
+            'transaction_ref_no' => 'required|string|max:255',
+            'proof_of_payment' => 'nullable|file|mimes:jpg,jpeg,png,pdf|max:5120',
+        ]);
+
+        $oldProof = $shareSubscription->proof_of_payment;
+
+        // Replace proof only if the user uploads a new file.
+        if ($request->hasFile('proof_of_payment')) {
+
+            $newProof = $request->file('proof_of_payment')
+                ->store('share-subscriptions', 'public');
+
+            if (!$newProof) {
+                return back()
+                    ->withInput()
+                    ->with('error', 'Failed to upload proof of payment.');
+            }
+
+            $validated['proof_of_payment'] = $newProof;
+        }
+
+        // Update the existing payment status.
+        $validated['status'] = 'Resubmitted';
+
+        // UPDATE existing database record, NOT INSERT a new one.
+        $shareSubscription->update($validated);
+
+        // Delete previous proof only after updating the record.
+        if (
+            $request->hasFile('proof_of_payment') &&
+            $oldProof &&
+            $oldProof !== $shareSubscription->proof_of_payment
+        ) {
+            Storage::disk('public')->delete($oldProof);
+        }
+
+        return redirect()
+            ->route('user.user-share-subscriptions')
+            ->with('success', 'Your share subscription payment has been resubmitted successfully.');
+    }
+
 }

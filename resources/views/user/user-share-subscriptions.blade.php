@@ -138,9 +138,15 @@
 
                                     <td>
                                         @if($payment->status === 'Submitted')
-                                            <span class="badge bg-warning text-dark">
+                                            <span class="badge bg-success">
                                                 <i class="bi bi-clock me-1"></i>
                                                 Submitted
+                                            </span>
+
+                                        @elseif($payment->status === 'Returned')
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="bi bi-clock me-1"></i>
+                                                Returned
                                             </span>
 
                                         @elseif($payment->status === 'Resubmitted')
@@ -165,208 +171,14 @@
 
                                     {{-- ACTION --}}
                                     <td class="text-center">
-                                        <button type="button"
-                                                class="btn btn-sm btn-outline-success"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#paymentModal{{ $payment->share_subscription_id }}">
-
-                                            <i class="bi bi-eye me-1"></i>
-                                            View Payment
-
-                                        </button>
+                                        <a href="{{ route('user.share-subscription.show', $payment->share_subscription_id) }}"
+                                            class="btn btn-sm btn-outline-primary"
+                                            title="View Payment">
+                                                <i class="bi bi-eye"></i>
+                                        </a>
                                     </td>
 
                                 </tr>
-
-                                {{-- PAYMENT DETAILS MODAL --}}
-                                <div class="modal fade"
-                                     id="paymentModal{{ $payment->share_subscription_id }}"
-                                     tabindex="-1"
-                                     aria-hidden="true">
-
-                                    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
-
-                                        <div class="modal-content border-0 shadow">
-
-                                            {{-- MODAL HEADER --}}
-                                            <div class="modal-header text-white"
-                                                 style="background-color: #00441b;">
-
-                                                <div>
-                                                    <h5 class="modal-title fw-bold">
-                                                        <i class="bi bi-receipt me-2"></i>
-                                                        Share Subscription Payment
-                                                    </h5>
-
-                                                    <small>
-                                                        Payment ID: #{{ $payment->share_subscription_id }}
-                                                    </small>
-                                                </div>
-
-                                                <button type="button"
-                                                        class="btn-close btn-close-white"
-                                                        data-bs-dismiss="modal">
-                                                </button>
-
-                                            </div>
-
-                                            {{-- MODAL BODY --}}
-                                            <div class="modal-body p-4">
-
-                                                {{-- APPLICANT INFORMATION --}}
-                                                <h6 class="fw-bold text-success mb-3">
-                                                    Applicant Information
-                                                </h6>
-
-                                                <div class="row g-3 mb-4">
-
-                                                    <div class="col-md-6">
-                                                        <small class="text-muted">Applicant Name</small>
-                                                        <div class="fw-semibold">
-                                                            {{ Str::title($registration->full_name) }}
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-md-6">
-                                                        <small class="text-muted">Email Address</small>
-                                                        <div class="fw-semibold">
-                                                            {{ auth()->user()->email }}
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-md-6">
-                                                        <small class="text-muted">Registration Number</small>
-                                                        <div class="fw-semibold">
-                                                            {{ $registration->registration_no }}
-                                                        </div>
-                                                    </div>
-
-                                                </div>
-
-                                                <hr>
-
-                                                {{-- PAYMENT INFORMATION --}}
-                                                <h6 class="fw-bold text-success mb-3">
-                                                    Payment Information
-                                                </h6>
-
-                                                <div class="row g-3 mb-4">
-
-                                                    <div class="col-md-6">
-                                                        <small class="text-muted">Purpose</small>
-                                                        <div class="fw-semibold">
-                                                            {{ $payment->payment_purpose }}
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-md-6">
-                                                        <small class="text-muted">Declared Amount</small>
-                                                        <div class="fw-bold text-success">
-                                                            ₱{{ number_format($payment->declared_amount, 2) }}
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-md-6">
-                                                        <small class="text-muted">Payment Channel</small>
-                                                        <div class="fw-semibold">
-                                                            {{ $payment->payment_channel }}
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-md-6">
-                                                        <small class="text-muted">Reference Number</small>
-                                                        <div class="fw-semibold">
-                                                            {{ $payment->transaction_ref_no }}
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-md-6">
-                                                        <small class="text-muted">Date Submitted</small>
-                                                        <div class="fw-semibold">
-                                                            {{ $payment->created_at->format('F d, Y h:i A') }}
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="col-md-6">
-                                                        <small class="text-muted">Payment Status</small>
-                                                        <div>
-                                                            @if($payment->status === 'Pending')
-                                                                <span class="badge bg-warning text-dark">Pending</span>
-                                                            @elseif($payment->status === 'Verified')
-                                                                <span class="badge bg-success">Verified</span>
-                                                            @elseif($payment->status === 'Rejected')
-                                                                <span class="badge bg-danger">Rejected</span>
-                                                            @endif
-                                                        </div>
-                                                    </div>
-
-                                                </div>
-
-                                                {{-- ADMIN REMARKS --}}
-                                                @if($payment->admin_remarks)
-                                                    <div class="alert alert-light border mb-4">
-                                                        <h6 class="fw-bold mb-2">
-                                                            <i class="bi bi-chat-left-text me-1"></i>
-                                                            Admin Remarks
-                                                        </h6>
-
-                                                        {{ $payment->admin_remarks }}
-                                                    </div>
-                                                @endif
-
-                                                <hr>
-
-                                                {{-- PROOF OF PAYMENT --}}
-                                                <h6 class="fw-bold text-success mb-3">
-                                                    <i class="bi bi-file-earmark-image me-1"></i>
-                                                    Proof of Payment
-                                                </h6>
-
-                                                <div class="border rounded p-3 text-center bg-light">
-
-                                                    <div class="d-flex justify-content-center gap-2 flex-wrap">
-
-                                                        {{-- VIEW RECEIPT --}}
-                                                        <a href="{{ route('user.share-subscription.proof', $payment->share_subscription_id) }}"
-                                                        target="_blank"
-                                                        rel="noopener noreferrer"
-                                                        class="btn btn-outline-success">
-
-                                                            <i class="bi bi-eye me-2"></i>
-                                                            View Proof
-
-                                                        </a>
-
-                                                        {{-- DOWNLOAD RECEIPT --}}
-                                                        <a href="{{ route('user.share-subscription.download', $payment->share_subscription_id) }}"
-                                                        class="btn btn-outline-secondary">
-
-                                                            <i class="bi bi-download me-2"></i>
-                                                            Download Proof
-
-                                                        </a>
-
-                                                    </div>
-
-                                                </div>
-                                            </div>
-
-                                            {{-- MODAL FOOTER --}}
-                                            <div class="modal-footer bg-light">
-
-                                                <button type="button"
-                                                        class="btn btn-secondary"
-                                                        data-bs-dismiss="modal">
-                                                    Close
-                                                </button>
-
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
 
                             @endforeach
 
